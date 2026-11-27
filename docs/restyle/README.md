@@ -2,7 +2,8 @@
 
 브랜치 `feat/workboard-style`, 기준 커밋 `adb5323` (= 작업 시작 시점 `origin/main`, 2026-11-27).
 코드 커밋 `6fc73eb`(스타일 전체) + `3353040`(표 가로 스크롤 폭 되돌림) + `2129d6c`(Codex 감사 지적 MT-RESTYLE-01·02 수정)
-+ 주인 승인으로 넣은 기존 결함 수정 2건: `94dd6ca`(Excel 일괄 등록 무반응, MT-EXISTING-01), `f06c675`(화면의 한국어 직접 문구 → 번역 키). 이 문서의 수치와 "변경 후" 스크린샷은 `f06c675` 기준이다.
++ 주인 승인으로 넣은 기존 결함 수정 2건: `94dd6ca`(Excel 일괄 등록 무반응, MT-EXISTING-01), `f06c675`(화면의 한국어 직접 문구 → 번역 키), 그리고 감사 2 의 Excel 일괄 등록 무결성 수정 `0c73071`(`docs/audits/restyle-fix-response-2-2026-11-27.md`, 원문 `bulk-import-audit2-result.txt`).
+"변경 후" 스크린샷과 화면 대비 수치는 `f06c675` 기준이다(`0c73071` 은 Excel 창의 동작·문구만 바꾸고 화면 스타일은 바꾸지 않음). 빌드·타입·lint·테마 검증 수치는 `0c73071` 기준.
 감사 보고서와 지적별 처리 결과: `docs/audits/restyle-adversarial-audit-2026-11-27.md`, `docs/audits/restyle-fix-response-2026-11-27.md`.
 
 기능·데이터 흐름·API·DB 는 바꾸지 않았고 화면 모양만 바꿨다. 방식은 같은 날 끝난 mro_inventory 작업(PR #4, `2a47447`)과 같다:

@@ -1,0 +1,88 @@
+# Audit 2 (docs/audits/restyle-adversarial-audit-2-2026-11-27.md) — Excel bulk import, local practice DB only
+# tool: docs/restyle/tools/probe-bulk-audit2.mjs (real modules in the signed-in page + real UI; every DB change undone)
+
+########## BEFORE the fix (code 949898d) — node probe-bulk-audit2.mjs before
+=== mode before, http://localhost:5188
+
+[01] numbers (inventory xlsx): MT004=1 -> valid | MT006=0 -> valid | MT008=12 -> valid | MT010=0 -> valid | MT012=1.5 -> INVALID quantity:invalidQuantity | MT014=2147483648 -> valid | MT016=25 -> valid | MT018=40 -> valid
+[01] numbers (inventory xls):  MT004=1 -> valid | MT006=0 -> valid | MT008=12 -> valid
+[01] numbers (prices):         MT020=50 -> valid | MT021=12 -> valid | MT022=0 -> INVALID unit_price:invalidPrice | MT023=1234.567 -> valid | MT024=99.5 -> valid
+
+[04] numeric cells (suppliers): THROWN TypeError: row.phone.trim is not a function
+
+[05] dates (prices): 1000:"2026-02-31" -> valid | 1001:"2024-02-29" -> valid | 1002:"2023-02-29" -> valid | 1003:36965 -> INVALID effective_from:invalidDate | 1004:20261127 -> INVALID effective_from:invalidDate
+
+[06] duplicate prices: MT032/2001-11-27/- -> valid | MT032/2001-11-27/- -> valid | MT031/2001-11-28/ALT-S01 -> valid | MT031/2001-11-28/ALT-S02 -> valid
+
+[03a] inventory: MT006 333333 + MT008 2147483648 (int overflow) -> result {"success":false,"insertedCount":0,"updatedCount":0,"error":"bulkImport.errors.importFailed"}
+      before: b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01
+      after:  b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 333333/AUDIT2-PARTIAL  (unchanged=false)
+      restored=true
+
+[03b] suppliers: 50 good + 1 code longer than varchar(20) -> result {"success":false,"insertedCount":0,"updatedCount":0,"error":"bulkImport.errors.importFailed"}; rows with the test prefix before=0 left in DB=0
+      cleaned: 0 left
+
+[08] failure message shown: "bulkImport.errors.importFailed"
+[03a-UI] DB after the failed import unchanged=false: b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 333333/AUDIT2-UI
+         restored=true
+
+[07] after a successful import (623a…/ALT 31/AUDIT2-OK) the reopened window has file inputs=0 body="등록 완료"
+     restored=true
+
+[02] held lookup=1, cancelled, switched to ALV, reopened, released: stale preview rows=1, upload box=0, import clicked=true
+     MT004 before: 90fd…/ALV 14/A-01, 90fd…/ALT 14/C-02
+     MT004 after:  90fd…/ALV 14/A-01, 90fd…/ALT 424242/AUDIT2-RACE (unchanged=false)
+     restored=true
+
+########## AFTER the fix (code 0c73071) — node probe-bulk-audit2.mjs after
+=== mode after, http://localhost:5188
+
+[01] numbers (inventory xlsx): MT004=NaN -> INVALID quantity:invalidQuantity | MT006=NaN -> INVALID quantity:invalidQuantity | MT008=NaN -> INVALID quantity:invalidQuantity | MT010=NaN -> INVALID quantity:invalidQuantity | MT012=1.5 -> INVALID quantity:invalidQuantity | MT014=2147483648 -> INVALID quantity:invalidQuantity | MT016=25 -> valid | MT018=40 -> valid | MT020=NaN -> INVALID quantity:invalidQuantity
+[01] numbers (inventory xls):  MT004=NaN -> INVALID quantity:invalidQuantity | MT006=NaN -> INVALID quantity:invalidQuantity | MT008=NaN -> INVALID quantity:invalidQuantity
+[01] numbers (prices):         MT020=NaN -> INVALID unit_price:invalidPrice | MT021=NaN -> INVALID unit_price:invalidPrice | MT022=NaN -> INVALID unit_price:invalidPrice | MT023=1234.567 -> INVALID unit_price:invalidPrice | MT024=99.5 -> valid | MT025=NaN -> INVALID unit_price:invalidPrice | MT026=1.5 -> valid
+
+[04] numeric cells (suppliers): "AUD2-NUMPHONE" phone="901234567" -> valid | "12345" phone="0900" -> valid
+
+[05] dates (prices): 1000:"2026-02-31" -> INVALID effective_from:invalidDate | 1001:"2024-02-29" -> valid | 1002:"2023-02-29" -> INVALID effective_from:invalidDate | 1003:"2001-03-15" -> valid | 1004:"20261127" -> INVALID effective_from:invalidDate
+
+[06] duplicate prices: MT032/2001-11-27/- -> valid | MT032/2001-11-27/- -> INVALID effective_from:duplicateInFile | MT031/2001-11-28/ALT-S01 -> valid | MT031/2001-11-28/ALT-S02 -> valid
+
+[03a] inventory: MT006 333333 + MT008 2147483648 (int overflow) -> result {"success":false,"insertedCount":0,"updatedCount":0,"errorKey":"bulkImport.errors.importFailed","errorDetail":"value \"2147483648\" is out of range for type integer"}
+      before: b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01
+      after:  b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01  (unchanged=true)
+      restored=true
+
+[03b] suppliers: 50 good + 1 code longer than varchar(20) -> result {"success":false,"insertedCount":0,"updatedCount":0,"errorKey":"bulkImport.errors.importFailed","errorDetail":"value too long for type character varying(20)"}; rows with the test prefix before=0 left in DB=0
+      cleaned: 0 left
+
+[08] failure message shown: "등록에 실패했습니다 (audit injected write failure)" (write failure injected=true)
+[03a-UI] DB after the failed import unchanged=true: b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01
+         restored=true
+
+[07] after a successful import (623a…/ALT 31/AUDIT2-OK) the reopened window has file inputs=1 body="한국어템플릿 다운로드파일을 여기에 끌어다 놓거나 클릭하여 선택하세요지원 형식: .xlsx, .xls (최대 5MB)"
+     restored=true
+
+[02] held lookup=1, cancelled, switched to ALV, reopened, released: stale preview rows=0, upload box=1, import clicked=false
+     MT004 before: 90fd…/ALV 14/A-01, 90fd…/ALT 14/C-02
+     MT004 after:  90fd…/ALV 14/A-01, 90fd…/ALT 14/C-02 (unchanged=true)
+     restored=true
+
+[06-DB] existing MT029/2001-12-01 rows before=0, first import {"success":true,"insertedCount":1,"updatedCount":0}; same part+date again: MT029/2001-12-01/- -> INVALID effective_from:duplicatePrice | MT029/2001-12-01/ALT-S01 -> valid
+        cleaned: 0 left
+
+[03c] new+update+failing row -> {"success":false,"insertedCount":0,"updatedCount":0,"errorKey":"bulkImport.errors.importFailed","errorDetail":"value \"2147483648\" is out of range for type integer"}; ALT rows after: MT031 55/A-02, MT032 18/B-01 (MT030 must be absent, MT031/MT032 unchanged)
+      new+update only -> {"success":true,"insertedCount":1,"updatedCount":1}; ALT rows after: MT030 5/AUDIT2-NEW, MT031 7/AUDIT2-UPD
+      restored (all columns of the 6 rows equal to before)=true
+
+[04-UI] supplier with numeric phone cell (import button double-clicked, write requests=1): toast "1건이 성공적으로 등록되었습니다", DB [{"supplier_code":"AUD2-OK-01","phone":"901234567","factory_id":"ALT"}]
+        cleaned: 0 left
+[05-UI] price with a real Excel date cell: preview "유효 MT028 8800.5 USD 2001-12-02", toast "1건이 성공적으로 등록되었습니다", DB [{"unit_price":8800.5,"currency":"USD","effective_from":"2001-12-02","supplier_id":null,"factory_id":"ALT"}]
+        cleaned: 0 left
+
+########## AFTER — Vietnamese row messages in the preview (dark theme, scratch probe)
+/suppliers: tooltip "Tối đa 20 ký tự", import button disabled=true
+/inventory ("1.000" in the quantity cell): tooltip "Số lượng phải là số nguyên từ 0 đến 2.147.483.647 (chỉ chữ số, không dấu phân cách)", import button disabled=true
+
+########## AFTER — production build (vite build + preview): template file -> preview, .txt -> error (nothing imported)
+valid .xlsx: preview tables=1 footer buttons=["취소","등록 (2)"]
+wrong type .txt: toasts=["파일 형식이 올바르지 않습니다"] preview tables=0

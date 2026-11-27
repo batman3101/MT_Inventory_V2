@@ -1,6 +1,5 @@
-# tools/verify-theme.mjs — code commit f06c675, local practice Supabase
-# dev = vite dev server (01, 03, 04, 05); prod = vite build + vite preview (01, 04, 05 — 03 cannot reach antd in the single production bundle)
-# 04 includes the saved-value version cases added for audit MT-RESTYLE-02
+# tools/verify-theme.mjs — code commit 0c73071, local practice Supabase
+# dev = vite dev server (01, 03, 04, 05); prod = vite build + vite preview (01, 04, 05)
 
 ########## dev
 
@@ -99,17 +98,3 @@ PASS light again  page theme=light question text=rgb(28, 34, 48) ground=rgb(255,
 PASS page errors during the run: 0
 
 failed checks: 0
-
-########## dashboard activity lines on the production build (audit MT-RESTYLE-01, scratch probe01.mjs)
-light ko 1440px: 10 lines, qty hidden in 0
-light ko 1280px: 10 lines, qty hidden in 0
-light ko 1024px: 10 lines, qty hidden in 0
-light vi 1440px: 10 lines, qty hidden in 0
-light vi 1280px: 10 lines, qty hidden in 0
-light vi 1024px: 10 lines, qty hidden in 0
-dark ko 1440px: 10 lines, qty hidden in 0
-dark ko 1280px: 10 lines, qty hidden in 0
-dark ko 1024px: 10 lines, qty hidden in 0
-dark vi 1440px: 10 lines, qty hidden in 0
-dark vi 1280px: 10 lines, qty hidden in 0
-dark vi 1024px: 10 lines, qty hidden in 0
