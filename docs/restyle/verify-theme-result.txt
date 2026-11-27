@@ -1,4 +1,4 @@
-# tools/verify-theme.mjs — code commit 0c73071, local practice Supabase
+# tools/verify-theme.mjs — code commit 2622025, local practice Supabase
 # dev = vite dev server (01, 03, 04, 05); prod = vite build + vite preview (01, 04, 05)
 
 ########## dev
