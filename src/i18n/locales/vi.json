@@ -466,5 +466,15 @@
       "partPrices": "Mẫu đơn giá",
       "suppliers": "Mẫu nhà cung cấp"
     }
+  },
+  "layout": {
+    "toggleSidebar": "Mở/đóng menu",
+    "account": "Tài khoản của tôi: {{name}}"
+  },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Hệ thống"
   }
 }

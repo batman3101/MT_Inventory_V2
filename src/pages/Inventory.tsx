@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useMemo } from 'react';
-import { Card, Input, Button, Space, Typography, Modal, Form, message, InputNumber, Spin, Tag, Alert, Row, Col, Statistic, theme } from 'antd';
+import { Card, Input, Button, Modal, Form, message, InputNumber, Spin, Tag, Alert } from 'antd';
 import { EditOutlined, SearchOutlined, WarningOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { useInventoryStore } from '../store';
@@ -9,9 +9,9 @@ import type { InventoryWithPart } from '../types/database.types';
 import { exportToExcel } from '../utils/excelExport';
 import { ResizableTable } from '../components/ResizableTable';
 import BulkImportModal from '@/components/BulkImportModal';
+import PageHeader from '@/components/PageHeader';
+import StatCard from '@/components/StatCard';
 import dayjs from 'dayjs';
-
-const { Title } = Typography;
 
 /**
  * Inventory (재고) 페이지
@@ -20,7 +20,6 @@ const { Title } = Typography;
  */
 const Inventory = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const [searchText, setSearchText] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -125,19 +124,19 @@ const Inventory = () => {
       sorter: (a, b) => a.current_quantity - b.current_quantity,
       render: (quantity: number, record: InventoryWithPart) => {
         const isLowStock = record.part && quantity < record.part.min_stock;
-        return (
-          <span style={{ color: isLowStock ? token.colorError : 'inherit', fontWeight: isLowStock ? 'bold' : 'normal' }}>
+        return isLowStock ? (
+          <span className="qty-low">
             {quantity}
-            {isLowStock && <WarningOutlined aria-label={t('inventory.lowStock')} style={{ marginLeft: 8, color: token.colorError }} />}
+            <WarningOutlined aria-label={t('inventory.lowStock')} />
           </span>
-        );
+        ) : quantity;
       },
     },
     {
       title: t('parts.minStock'),
       dataIndex: ['part', 'min_stock'],
       key: 'min_stock',
-      width: 100,
+      width: 120,
       align: 'right',
       sorter: (a, b) => (a.part?.min_stock || 0) - (b.part?.min_stock || 0),
     },
@@ -160,7 +159,7 @@ const Inventory = () => {
       filters: locationFilters,
       onFilter: (value, record) => record.location === value,
       filterSearch: true,
-      render: (location: string) => <Tag color="blue">{location}</Tag>,
+      render: (location: string) => <Tag>{location}</Tag>,
     },
     {
       title: t('inventory.lastUpdate'),
@@ -234,63 +233,32 @@ const Inventory = () => {
   return (
     <div>
       {contextHolder}
-      <Space style={{ marginBottom: 24, width: '100%', justifyContent: 'space-between' }}>
-        <Title level={2} style={{ margin: 0 }}>
-          {t('inventory.title')}
-        </Title>
-      </Space>
+      <PageHeader title={t('inventory.title')} />
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('inventory.totalItems')}
-                value={stats?.totalItems || 0}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('inventory.totalQuantity')}
-                value={stats?.totalQuantity || 0}
-                valueStyle={{ color: token.colorPrimary }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('inventory.lowStockItems')}
-                value={stats?.lowStockCount || 0}
-                valueStyle={{ color: token.colorError }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('inventory.totalLocations')}
-                value={stats?.locations.length || 0}
-                valueStyle={{ color: token.colorSuccess }}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <div className="stats">
+          <StatCard label={t('inventory.totalItems')} value={stats?.totalItems || 0} />
+          <StatCard label={t('inventory.totalQuantity')} value={stats?.totalQuantity || 0} />
+          <StatCard
+            label={t('inventory.lowStockItems')}
+            value={stats?.lowStockCount || 0}
+            tone={(stats?.lowStockCount || 0) > 0 ? 'danger' : 'ok'}
+          />
+          <StatCard label={t('inventory.totalLocations')} value={stats?.locations.length || 0} />
+        </div>
 
         <Card>
-          <Space style={{ marginBottom: 16, width: '100%', justifyContent: 'space-between' }}>
+          <div className="toolbar">
             <Input
               placeholder={t('common.search')}
               prefix={<SearchOutlined />}
-              style={{ width: 300 }}
+              className="w-search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               allowClear
             />
-            <Space>
-              <span>{t('common.total')}: {filteredItems.length} {t('common.items')}</span>
+            <div className="right">
+              <span className="count">{t('common.total')}: {filteredItems.length} {t('common.items')}</span>
               <Button
                 icon={<UploadOutlined />}
                 onClick={() => setImportModalOpen(true)}
@@ -305,8 +273,8 @@ const Inventory = () => {
               >
                 {t('common.exportExcel')}
               </Button>
-            </Space>
-          </Space>
+            </div>
+          </div>
 
           <ResizableTable
             columns={columns}
@@ -340,7 +308,7 @@ const Inventory = () => {
           name="inventoryForm"
         >
           {editingItem && (
-            <div style={{ marginBottom: 16, padding: 12, background: token.colorFillAlter, borderRadius: 4 }}>
+            <div className="info-box">
               <div><strong>{t('parts.partCode')}:</strong> {editingItem.part?.part_code}</div>
               <div><strong>{t('parts.partName')}:</strong> {editingItem.part?.part_name}</div>
             </div>
@@ -351,7 +319,7 @@ const Inventory = () => {
             label={t('inventory.currentQuantity')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <InputNumber min={0} style={{ width: '100%' }} />
+            <InputNumber min={0} className="fill" />
           </Form.Item>
 
           <Form.Item
@@ -374,12 +342,6 @@ const Inventory = () => {
           setImportModalOpen(false);
         }}
       />
-
-      <style>{`
-        .low-stock-row {
-          background-color: ${token.colorErrorBg};
-        }
-      `}</style>
     </div>
   );
 };

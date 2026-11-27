@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { Card, Row, Col, Statistic, Select, Spin, Alert, Typography, Space, Tabs, DatePicker, theme } from 'antd';
+import { Card, Select, Spin, Alert, Tabs, DatePicker } from 'antd';
 import {
   ArrowUpOutlined,
   ArrowDownOutlined,
@@ -11,12 +11,13 @@ import { supabase } from '@/lib/supabase.ts';
 import { getFactoryId } from '@/services/factoryContext';
 import { useFactoryStore } from '@/store/factory.store';
 import { ResizableTable } from '../components/ResizableTable';
+import PageHeader from '../components/PageHeader';
+import StatCard from '../components/StatCard';
 import dayjs, { Dayjs } from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 
 dayjs.extend(isBetween);
 
-const { Title } = Typography;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
@@ -124,7 +125,6 @@ interface SupplierAccumulator {
  */
 const Analytics = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const { activeFactory, viewingFactory } = useFactoryStore();
   const effectiveFactoryId = viewingFactory?.factory_id ?? activeFactory?.factory_id;
   const [period, setPeriod] = useState<PeriodType>('monthly');
@@ -419,6 +419,22 @@ const Analytics = () => {
   const inboundGrowth = calculateGrowth(stats.totalInbound, stats.previousInbound);
   const outboundGrowth = calculateGrowth(stats.totalOutbound, stats.previousOutbound);
 
+  // a stat card's second line: the change against the previous period
+  const growthLine = (growth: string | number) => (
+    <>
+      {Number(growth) >= 0 ? (
+        <span className="t-ok">
+          <ArrowUpOutlined /> {growth}%
+        </span>
+      ) : (
+        <span className="t-danger">
+          <ArrowDownOutlined /> {growth}%
+        </span>
+      )}
+      <span>{t('analytics.comparison')}</span>
+    </>
+  );
+
   if (error) {
     return (
       <Alert
@@ -449,104 +465,55 @@ const Analytics = () => {
 
   return (
     <div>
-      <Space style={{ marginBottom: 24, width: '100%', justifyContent: 'space-between' }}>
-        <Title level={2} style={{ margin: 0 }}>
-          {t('analytics.title')}
-        </Title>
-        <Space>
-          <Select
-            value={period}
-            onChange={handlePeriodChange}
-            style={{ width: 150 }}
-          >
-            <Option value="daily">{t('analytics.daily')}</Option>
-            <Option value="weekly">{t('analytics.weekly')}</Option>
-            <Option value="monthly">{t('analytics.monthly')}</Option>
-            <Option value="yearly">{t('analytics.yearly')}</Option>
-            <Option value="custom">{t('analytics.custom')}</Option>
-          </Select>
-          {period === 'custom' && (
-            <RangePicker
-              value={dateRange}
-              onChange={handleDateRangeChange}
-              format="YYYY-MM-DD"
-              placeholder={[t('common.startDate'), t('common.endDate')]}
-              style={{ width: 260 }}
-              allowClear
-            />
-          )}
-        </Space>
-      </Space>
+      <PageHeader title={t('analytics.title')}>
+        <Select
+          value={period}
+          onChange={handlePeriodChange}
+          className="w-period"
+        >
+          <Option value="daily">{t('analytics.daily')}</Option>
+          <Option value="weekly">{t('analytics.weekly')}</Option>
+          <Option value="monthly">{t('analytics.monthly')}</Option>
+          <Option value="yearly">{t('analytics.yearly')}</Option>
+          <Option value="custom">{t('analytics.custom')}</Option>
+        </Select>
+        {period === 'custom' && (
+          <RangePicker
+            value={dateRange}
+            onChange={handleDateRangeChange}
+            format="YYYY-MM-DD"
+            placeholder={[t('common.startDate'), t('common.endDate')]}
+            className="w-range"
+            allowClear
+          />
+        )}
+      </PageHeader>
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} lg={8}>
-            <Card>
-              <Statistic
-                title={t('analytics.inboundAnalysis')}
-                value={stats.totalInbound}
-                suffix={t('common.items')}
-                prefix={<BarChartOutlined />}
-                valueStyle={{ color: token.colorSuccess }}
-              />
-              <div style={{ marginTop: 8, fontSize: 14 }}>
-                {Number(inboundGrowth) >= 0 ? (
-                  <span style={{ color: token.colorSuccess }}>
-                    <ArrowUpOutlined /> {inboundGrowth}%
-                  </span>
-                ) : (
-                  <span style={{ color: token.colorError }}>
-                    <ArrowDownOutlined /> {inboundGrowth}%
-                  </span>
-                )}
-                <span style={{ marginLeft: 8, color: token.colorTextSecondary }}>
-                  {t('analytics.comparison')}
-                </span>
-              </div>
-            </Card>
-          </Col>
+        {/* the change against the previous period keeps its colour: up ok, down danger */}
+        <div className="stats">
+          <StatCard
+            label={t('analytics.inboundAnalysis')}
+            value={stats.totalInbound}
+            suffix={t('common.items')}
+            icon={<BarChartOutlined />}
+            extra={growthLine(inboundGrowth)}
+          />
+          <StatCard
+            label={t('analytics.outboundAnalysis')}
+            value={stats.totalOutbound}
+            suffix={t('common.items')}
+            icon={<LineChartOutlined />}
+            extra={growthLine(outboundGrowth)}
+          />
+          <StatCard
+            label={t('analytics.inboundValue')}
+            value={Math.round(stats.inboundValue || 0)}
+            suffix="₫"
+          />
+        </div>
 
-          <Col xs={24} sm={12} lg={8}>
-            <Card>
-              <Statistic
-                title={t('analytics.outboundAnalysis')}
-                value={stats.totalOutbound}
-                suffix={t('common.items')}
-                prefix={<LineChartOutlined />}
-                valueStyle={{ color: token.colorPrimary }}
-              />
-              <div style={{ marginTop: 8, fontSize: 14 }}>
-                {Number(outboundGrowth) >= 0 ? (
-                  <span style={{ color: token.colorSuccess }}>
-                    <ArrowUpOutlined /> {outboundGrowth}%
-                  </span>
-                ) : (
-                  <span style={{ color: token.colorError }}>
-                    <ArrowDownOutlined /> {outboundGrowth}%
-                  </span>
-                )}
-                <span style={{ marginLeft: 8, color: token.colorTextSecondary }}>
-                  {t('analytics.comparison')}
-                </span>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12} lg={8}>
-            <Card>
-              <Statistic
-                title={t('analytics.inboundValue')}
-                value={stats.inboundValue}
-                precision={0}
-                suffix="₫"
-                valueStyle={{ color: token.colorSuccess }}
-              />
-            </Card>
-          </Col>
-        </Row>
-
-        <Card style={{ marginTop: 24 }}>
-          <Title level={4}>{t('analytics.details')}</Title>
+        <Card title={t('analytics.details')}>
           <Tabs
             defaultActiveKey="1"
             items={[

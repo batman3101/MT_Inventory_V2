@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { Card, Input, Button, Space, Typography, Tag, Spin, Alert, Row, Col, Statistic, Modal, Form, Select, message, Result, Checkbox, theme } from 'antd';
+import { Card, Input, Button, Space, Tag, Spin, Alert, Modal, Form, Select, message, Result, Checkbox } from 'antd';
 import { PlusOutlined, SearchOutlined, UserOutlined, LockOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { ResizableTable } from '../components/ResizableTable';
+import PageHeader from '../components/PageHeader';
+import StatCard from '../components/StatCard';
 import dayjs from 'dayjs';
 import { useUsersStore, useDepartmentsStore, useAuthStore } from '../store';
 import { useFactoryStore } from '../store/factory.store';
 import type { User } from '../types/database.types';
 
-const { Title } = Typography;
 const { Option } = Select;
 
 /**
@@ -19,7 +20,6 @@ const { Option } = Select;
  */
 const Users = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const [searchText, setSearchText] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -204,20 +204,14 @@ const Users = () => {
       title: t('users.role'),
       dataIndex: 'role',
       key: 'role',
-      width: 120,
+      width: 180,
       sorter: (a, b) => (a.role || '').localeCompare(b.role || ''),
       filters: getRoleFilters(),
       onFilter: (value, record) => record.role === value,
       render: (role: string) => {
-        const roleColors: Record<string, string> = {
-          system_admin: 'red',
-          admin: 'red',
-          manager: 'blue',
-          user: 'green',
-          viewer: 'default',
-        };
+        // a role is not a state: only the system administrator is set off (same as mro_inventory)
         return (
-          <Tag color={roleColors[role] || 'default'}>
+          <Tag color={role === 'system_admin' ? 'processing' : undefined}>
             {t(`users.roles.${role.toLowerCase()}`) || role}
           </Tag>
         );
@@ -227,11 +221,11 @@ const Users = () => {
       title: t('users.factory'),
       dataIndex: 'factory_id',
       key: 'factory_id',
-      width: 100,
+      width: 130,
       render: (factoryId: string | null) => {
         if (!factoryId) return <Tag>{t('users.factoryUnassigned')}</Tag>;
         const factory = factories.find(f => f.factory_id === factoryId);
-        return <Tag color="blue">{factory?.factory_code || t('common.unknown')}</Tag>;
+        return <Tag>{factory?.factory_code || t('common.unknown')}</Tag>;
       },
       filters: [
         { text: t('users.factoryUnassigned'), value: 'null' },
@@ -246,7 +240,7 @@ const Users = () => {
       title: t('users.status'),
       dataIndex: 'is_active',
       key: 'is_active',
-      width: 100,
+      width: 150,
       sorter: (a, b) => Number(a.is_active) - Number(b.is_active),
       filters: getStatusFilters(),
       onFilter: (value, record) => record.is_active === value,
@@ -320,7 +314,7 @@ const Users = () => {
         status="403"
         title={t('common.accessDenied')}
         subTitle={t('common.insufficientPermissions')}
-        icon={<LockOutlined style={{ fontSize: 72, color: token.colorWarning }} />}
+        icon={<LockOutlined className="lock-ic" />}
       />
     );
   }
@@ -339,65 +333,43 @@ const Users = () => {
   return (
     <div>
       {contextHolder}
-      <Space style={{ marginBottom: 24, width: '100%', justifyContent: 'space-between' }}>
-        <Title level={2} style={{ margin: 0 }}>
-          {t('users.title')}
-        </Title>
-        <Space>
-          <Button onClick={handleActivateAll}>
-            모든 사용자 활성화
-          </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
-            {t('users.addUser')}
-          </Button>
-        </Space>
-      </Space>
+      <PageHeader title={t('users.title')}>
+        <Button onClick={handleActivateAll}>
+          모든 사용자 활성화
+        </Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
+          {t('users.addUser')}
+        </Button>
+      </PageHeader>
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-          <Col xs={24} sm={12}>
-            <Card>
-              <Statistic
-                title={t('users.totalUsers')}
-                value={stats?.totalUsers || 0}
-                prefix={<UserOutlined />}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12}>
-            <Card>
-              <Statistic
-                title={t('users.activeUsers')}
-                value={stats?.activeUsers || 0}
-                valueStyle={{ color: token.colorSuccess }}
-                prefix={<UserOutlined />}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <div className="stats">
+          <StatCard label={t('users.totalUsers')} value={stats?.totalUsers || 0} icon={<UserOutlined />} />
+          <StatCard label={t('users.activeUsers')} value={stats?.activeUsers || 0} icon={<UserOutlined />} />
+        </div>
 
         <Card>
-          <Space style={{ marginBottom: 16, width: '100%', justifyContent: 'space-between' }}>
-            <Space>
-              <Input
-                placeholder={t('common.search')}
-                prefix={<SearchOutlined />}
-                style={{ width: 300 }}
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                allowClear
-              />
-              {isSystemAdmin && (
-                <Checkbox
-                  checked={showAllFactories}
-                  onChange={(e) => setShowAllFactories(e.target.checked)}
-                >
-                  {t('users.showAllFactories')}
-                </Checkbox>
-              )}
-            </Space>
-            <span>{t('common.total')}: {filteredUsers.length} {t('common.items')}</span>
-          </Space>
+          <div className="toolbar">
+            <Input
+              placeholder={t('common.search')}
+              prefix={<SearchOutlined />}
+              className="w-search"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              allowClear
+            />
+            {isSystemAdmin && (
+              <Checkbox
+                checked={showAllFactories}
+                onChange={(e) => setShowAllFactories(e.target.checked)}
+              >
+                {t('users.showAllFactories')}
+              </Checkbox>
+            )}
+            <div className="right">
+              <span className="count">{t('common.total')}: {filteredUsers.length} {t('common.items')}</span>
+            </div>
+          </div>
 
           <ResizableTable
             columns={columns}

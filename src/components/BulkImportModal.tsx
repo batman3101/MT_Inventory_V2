@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Modal, Upload, Table, Button, Alert, Progress, Space, Tag, Tooltip, Select, message, theme } from 'antd';
+import { Modal, Upload, Table, Button, Alert, Progress, Space, Tag, Tooltip, Select, message } from 'antd';
 import { FileExcelOutlined, DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +33,6 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
   onSuccess
 }) => {
   const { t, i18n } = useTranslation();
-  const { token } = theme.useToken();
   const { isObserverMode } = useFactoryStore();
   const { user } = useAuthStore();
 
@@ -254,7 +253,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
         <Alert
           type="warning"
           message={t('factory.observerMode')}
-          style={{ marginBottom: 16 }}
+          className="page-gap"
           showIcon
         />
       )}
@@ -262,12 +261,12 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       {step === 'upload' && (
         <div>
           {/* Template Download Section */}
-          <div style={{ marginBottom: 24, padding: 16, background: token.colorFillAlter, borderRadius: 8 }}>
+          <div className="tpl-box">
             <Space>
               <Select
                 value={templateLang}
                 onChange={setTemplateLang}
-                style={{ width: 120 }}
+                className="w-lang"
                 options={[
                   { value: 'ko', label: t('bulkImport.korean') },
                   { value: 'vi', label: t('bulkImport.vietnamese') },
@@ -292,7 +291,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
             disabled={isObserverMode}
           >
             <p className="ant-upload-drag-icon">
-              <FileExcelOutlined style={{ fontSize: 48, color: token.colorSuccess }} />
+              <FileExcelOutlined className="big-ic ok" />
             </p>
             <p className="ant-upload-text">{t('bulkImport.dragDropText')}</p>
             <p className="ant-upload-hint">{t('bulkImport.supportedFormats')}</p>
@@ -303,18 +302,18 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       {step === 'preview' && (
         <div>
           {error && (
-            <Alert type="error" message={error} style={{ marginBottom: 16 }} showIcon closable onClose={() => setError(null)} />
+            <Alert type="error" message={error} className="page-gap" showIcon closable onClose={() => setError(null)} />
           )}
 
           {/* Summary */}
-          <div style={{ marginBottom: 16, display: 'flex', gap: 24 }}>
+          <div className="import-summary">
             <span>{t('bulkImport.summary.total')}: <strong>{validationResults.length}</strong></span>
-            <span style={{ color: token.colorSuccess }}>{t('bulkImport.summary.valid')}: <strong>{validCount}</strong></span>
-            <span style={{ color: token.colorError }}>{t('bulkImport.summary.invalid')}: <strong>{invalidCount}</strong></span>
+            <span className="t-ok">{t('bulkImport.summary.valid')}: <strong>{validCount}</strong></span>
+            <span className="t-danger">{t('bulkImport.summary.invalid')}: <strong>{invalidCount}</strong></span>
             {importType === 'inventory' && updateCount > 0 && (
               <>
-                <span style={{ color: token.colorPrimary }}>{t('bulkImport.summary.toUpdate')}: <strong>{updateCount}</strong></span>
-                <span style={{ color: token.colorSuccess }}>{t('bulkImport.summary.toInsert')}: <strong>{insertCount}</strong></span>
+                <span>{t('bulkImport.summary.toUpdate')}: <strong>{updateCount}</strong></span>
+                <span>{t('bulkImport.summary.toInsert')}: <strong>{insertCount}</strong></span>
               </>
             )}
           </div>
@@ -332,16 +331,16 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       )}
 
       {step === 'importing' && (
-        <div style={{ textAlign: 'center', padding: 40 }}>
+        <div className="done-box">
           <Progress percent={importProgress} status="active" />
-          <p style={{ marginTop: 16 }}>{t('bulkImport.importing')}</p>
+          <p>{t('bulkImport.importing')}</p>
         </div>
       )}
 
       {step === 'complete' && (
-        <div style={{ textAlign: 'center', padding: 40 }}>
-          <CheckCircleOutlined style={{ fontSize: 64, color: token.colorSuccess }} />
-          <p style={{ marginTop: 16, fontSize: 18 }}>{t('bulkImport.complete')}</p>
+        <div className="done-box">
+          <CheckCircleOutlined className="big-ic" />
+          <p className="lead">{t('bulkImport.complete')}</p>
         </div>
       )}
     </Modal>

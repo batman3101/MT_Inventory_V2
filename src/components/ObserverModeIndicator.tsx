@@ -17,7 +17,7 @@ export function ObserverModeIndicator() {
       description={t('factory.viewingOtherFactory', { factory: viewingFactory?.factory_name })}
       banner
       showIcon
-      style={{ marginBottom: 16 }}
+      className="page-gap"
     />
   );
 }

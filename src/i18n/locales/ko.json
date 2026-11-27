@@ -466,5 +466,15 @@
       "partPrices": "단가 템플릿",
       "suppliers": "공급업체 템플릿"
     }
+  },
+  "layout": {
+    "toggleSidebar": "메뉴 열기/닫기",
+    "account": "내 계정: {{name}}"
+  },
+  "theme": {
+    "label": "화면 테마",
+    "light": "라이트",
+    "dark": "다크",
+    "system": "시스템"
   }
 }
