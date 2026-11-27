@@ -404,7 +404,7 @@ const Parts = () => {
     {
       title: t('partPrice.latestPrice'),
       key: 'latest_price',
-      width: 190,
+      width: 150,
       align: 'right' as const,
       render: (_: unknown, record: Part) => {
         const price = latestPrices[record.part_id];
@@ -467,7 +467,7 @@ const Parts = () => {
       title: t('parts.status'),
       dataIndex: 'status',
       key: 'status',
-      width: 150,
+      width: 120,
       sorter: (a, b) => a.status.localeCompare(b.status),
       filters: statusFilters,
       onFilter: (value, record) => record.status === value,
@@ -477,7 +477,7 @@ const Parts = () => {
     {
       title: t('inventory.actions'),
       key: 'actions',
-      width: 340,
+      width: 300,
       fixed: 'right',
       render: (_, record) => {
         const isActive = record.status === 'NEW' || record.status === 'ACTIVE';
@@ -604,7 +604,7 @@ const Parts = () => {
               showSizeChanger: true,
               showTotal: (total) => `${t('common.total')} ${total} ${t('common.items')}`
             }}
-            scroll={{ x: 1400 }}
+            scroll={{ x: 1200 }}
           />
         </Card>
       </Spin>

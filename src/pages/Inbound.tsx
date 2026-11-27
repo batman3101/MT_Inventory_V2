@@ -417,7 +417,7 @@ const Inbound = () => {
               showSizeChanger: true,
               showTotal: (total) => `${t('common.total')} ${total} ${t('common.items')}`
             }}
-            scroll={{ x: 1500 }}
+            scroll={{ x: 1400 }}
           />
         </Card>
       </Spin>
