@@ -466,7 +466,8 @@
       "duplicatePrice": "Đã có đơn giá cho cùng phụ tùng, nhà cung cấp và ngày áp dụng",
       "tooLong": "Tối đa {{max}} ký tự",
       "factoryChanged": "Nhà máy đã thay đổi nên không thể dùng kết quả kiểm tra. Vui lòng chọn lại file",
-      "resultUnknown": "Dữ liệu đã được lưu nhưng không xác nhận được số dòng. Vui lòng kiểm tra danh sách"
+      "resultUnknown": "Dữ liệu đã được lưu nhưng không xác nhận được số dòng. Vui lòng kiểm tra danh sách",
+      "resultUncertain": "Mất kết nối nên không xác nhận được dữ liệu đã lưu hay chưa. Hãy kiểm tra danh sách, nếu cần thì chọn lại file"
     },
     "guide": {
       "sheetName": "Hướng dẫn sử dụng",

@@ -396,12 +396,18 @@ export async function validateSupplierRows(
 // failure left the earlier rows in place). factoryId is the factory the rows were validated for.
 // ============================================================================
 
-function failure(error: { message?: string } | null | undefined): BulkImportResult {
+// A failure is certain only when the database answered with its own error (an SQLSTATE or PostgREST code
+// in a normal error response): the statement was rolled back and nothing was saved, so the same preview may
+// be imported again. Without such an answer — the connection dropped, a timeout or gateway error, the
+// response lost — the rows may already be saved, and importing the same preview again could save them twice
+// (audit MT-AUDIT3-02: a price without a supplier was stored twice). That case is reported as "uncertain".
+function failure(error: { message?: string; code?: string } | null | undefined, status?: number): BulkImportResult {
+  const answeredByDb = !!error?.code && !!status && status >= 400 && ![502, 503, 504].includes(status);
   return {
     success: false,
     insertedCount: 0,
     updatedCount: 0,
-    errorKey: 'bulkImport.errors.importFailed',
+    errorKey: answeredByDb ? 'bulkImport.errors.importFailed' : 'bulkImport.errors.resultUncertain',
     errorDetail: error?.message
   };
 }
@@ -434,18 +440,18 @@ export async function bulkImportInventory(
   }));
 
   try {
-    const { data, error } = await supabase
+    const { data, error, status } = await supabase
       .from('inventory')
       .upsert(payload, { onConflict: 'part_id,factory_id' })
       .select('inventory_id');
 
-    if (error) return failure(error);
+    if (error) return failure(error, status);
     if (!data || data.length !== payload.length) return unknownResult();
 
     const updatedCount = rows.filter(r => r.isUpdate).length;
     return { success: true, insertedCount: payload.length - updatedCount, updatedCount };
   } catch (error) {
-    return failure(error as { message?: string });
+    return failure(error as { message?: string }); // thrown before any answer: uncertain
   }
 }
 
@@ -469,16 +475,16 @@ export async function bulkImportPartPrices(
   }));
 
   try {
-    const { data, error } = await supabase
+    const { data, error, status } = await supabase
       .from('part_prices')
       .insert(payload)
       .select('price_id');
 
-    if (error) return failure(error);
+    if (error) return failure(error, status);
     if (!data || data.length !== payload.length) return unknownResult();
     return { success: true, insertedCount: data.length, updatedCount: 0 };
   } catch (error) {
-    return failure(error as { message?: string });
+    return failure(error as { message?: string }); // thrown before any answer: uncertain
   }
 }
 
@@ -505,15 +511,15 @@ export async function bulkImportSuppliers(
   }));
 
   try {
-    const { data, error } = await supabase
+    const { data, error, status } = await supabase
       .from('suppliers')
       .insert(payload)
       .select('supplier_id');
 
-    if (error) return failure(error);
+    if (error) return failure(error, status);
     if (!data || data.length !== payload.length) return unknownResult();
     return { success: true, insertedCount: data.length, updatedCount: 0 };
   } catch (error) {
-    return failure(error as { message?: string });
+    return failure(error as { message?: string }); // thrown before any answer: uncertain
   }
 }

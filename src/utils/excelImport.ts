@@ -105,10 +105,12 @@ function cellNumber(value: unknown, decimals: 0 | 2): number {
  * A date cell as YYYY-MM-DD. A real Excel date cell is a serial number with a date format; it is turned
  * into its calendar date without going through the local time zone. Text stays as typed (validated later);
  * a plain number that is not date-formatted is kept as text and fails the date check.
+ * date1904: the workbook counts days from 1904 (the old Mac Excel setting), so the same serial is a date
+ * 1,462 days later (audit MT-AUDIT3-01: without it a 1904 file's 2003-12-03 was read as 1999-12-02).
  */
-function cellDate(value: unknown, cell: XLSX.CellObject | undefined): string {
+function cellDate(value: unknown, cell: XLSX.CellObject | undefined, date1904: boolean): string {
   if (typeof value === 'number' && cell && cell.t === 'n' && typeof cell.z === 'string' && XLSX.SSF.is_date(cell.z)) {
-    const parts = XLSX.SSF.parse_date_code(value);
+    const parts = XLSX.SSF.parse_date_code(value, { date1904 });
     if (parts) {
       const pad = (n: number, w = 2) => String(n).padStart(w, '0');
       return `${pad(parts.y, 4)}-${pad(parts.m)}-${pad(parts.d)}`;
@@ -138,6 +140,7 @@ export async function parseExcelFile(
     return { rows: [], detectedLanguage: 'ko' };
   }
   const range = XLSX.utils.decode_range(sheet['!ref']);
+  const date1904 = !!workbook.Workbook?.WBProps?.date1904;
 
   // Parse to array of arrays (raw values; blank rows kept so row i is sheet row range.s.r + i)
   const rawData = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, blankrows: true });
@@ -171,7 +174,7 @@ export async function parseExcelFile(
         mapped[fieldName] = cellNumber(value, NUMBER_FIELDS[fieldName]);
       } else if (DATE_FIELDS.has(fieldName)) {
         const cell = sheet[XLSX.utils.encode_cell({ r: range.s.r + i, c: range.s.c + idx })] as XLSX.CellObject | undefined;
-        mapped[fieldName] = cellDate(value, cell);
+        mapped[fieldName] = cellDate(value, cell, date1904);
       } else {
         mapped[fieldName] = cellText(value);
       }

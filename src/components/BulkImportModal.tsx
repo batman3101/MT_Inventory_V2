@@ -190,13 +190,15 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
           message.info(t('bulkImport.success.updated', { count: result.updatedCount }));
         }
         onSuccess();
-      } else if (result?.errorKey === 'bulkImport.errors.resultUnknown') {
-        // saved (the import is one statement) but the counts could not be confirmed: no retry from this preview
-        message.warning(t('bulkImport.errors.resultUnknown'));
+      } else if (result?.errorKey === 'bulkImport.errors.resultUnknown' || result?.errorKey === 'bulkImport.errors.resultUncertain') {
+        // Saved, or perhaps saved (no answer from the database): never offer the same preview again. The list
+        // is reloaded; picking the file again re-runs validation, which refuses rows that are already there.
+        message.warning({ content: t(result.errorKey), duration: 10 });
         if (stillOpen) setStep('complete');
         onSuccess();
       } else if (stillOpen) {
-        // nothing was saved (one statement, all or nothing), so the same preview can be imported again
+        // the database refused the statement (one statement, all or nothing): nothing was saved, so the
+        // same preview can be imported again
         const msg = t(result?.errorKey ?? 'bulkImport.errors.importFailed');
         setError(result?.errorDetail ? `${msg} (${result.errorDetail})` : msg);
         setStep('preview');
