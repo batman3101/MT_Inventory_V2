@@ -1,0 +1,69 @@
+# Excel bulk import after the fix (commit 94dd6ca, audit MT-EXISTING-01) — local practice DB only
+# tools/probe-bulk.mjs on the dev server (writes to the practice DB: see below); files from tools/make-bulk-files.mjs
+
+light ko — /inventory (system_admin, ALT)
+  wrong type .txt: toast "파일 형식이 올바르지 않습니다" (text rgb(28, 34, 48) on rgb(255, 255, 255)); preview tables=0
+  too large 6MB .xlsx: toast "파일 크기가 5MB를 초과합니다" (text rgb(28, 34, 48) on rgb(255, 255, 255)); preview tables=0
+  header-only template: toast "파일에 데이터가 없습니다" (text rgb(28, 34, 48) on rgb(255, 255, 255)); preview tables=0
+  light ko inventory template: preview rows=2 [유효,유효] summary "전체 행: 2 유효: 2 오류: 0 업데이트: 2 신규 등록: 0" button "등록 (2)" -> toast "0건이 성공적으로 등록되었습니다" (text rgb(28, 34, 48) on rgb(255, 255, 255)) + "2건이 업데이트되었습니다" (text rgb(28, 34, 48) on rgb(255, 255, 255))
+    DB before [{"current_quantity":15,"location":"A-02","updated_by":"seed"},{"current_quantity":25,"location":"B-01","updated_by":"seed"}]
+    DB after  [{"current_quantity":77,"location":"T-01","updated_by":"3d47df92-1fa2-4812-bbdd-974ffa09894f"},{"current_quantity":0,"location":"T-02","updated_by":"3d47df92-1fa2-4812-bbdd-974ffa09894f"}]
+  modal open after import: false; table MT001 row: "MT001 Spindle bearing Spindle 77 8 EA T-01 2026-11-27 20:35 편집"
+  page errors: 0
+dark vi — /suppliers
+  wrong type .txt: toast "Định dạng file không hợp lệ" (text rgb(227, 231, 237) on rgb(23, 27, 33)); preview tables=0
+  too large 6MB .xlsx: toast "Kích thước file vượt quá 5MB" (text rgb(227, 231, 237) on rgb(23, 27, 33)); preview tables=0
+  dark vi suppliers template: preview rows=1 [Hợp lệ] summary "Tổng số dòng: 1 Hợp lệ: 1 Lỗi: 0" button "Nhập (1)" -> toast "Đã nhập thành công 1 dòng" (text rgb(227, 231, 237) on rgb(23, 27, 33))
+    DB before []
+    DB after  [{"supplier_code":"ALT-S99","supplier_name":"Công ty Thử nghiệm Nhập Excel","contact_person":"Thử Nghiệm","status":"ACTIVE","factory_id":"fe53d3c3-cf7e-4fd4-baa1-0b5320e5ccaa"}]
+  page errors: ["Failed to load resource: the server responded with a status of 406 (Not Acceptable)"]
+dark ko — /parts (part prices)
+  dark ko part prices template: preview rows=1 [유효] summary "전체 행: 1 유효: 1 오류: 0" button "등록 (1)" -> toast "1건이 성공적으로 등록되었습니다" (text rgb(227, 231, 237) on rgb(23, 27, 33))
+    DB before []
+    DB after  [{"unit_price":123456,"currency":"VND","effective_from":"2026-11-27","supplier_id":"1045c89b-b83c-47b4-8811-ffb371dcaab3","created_by":"3d47df92-1fa2-4812-bbdd-974ffa09894f"}]
+  page errors: 0
+light vi — /inventory
+  wrong type .txt: toast "Định dạng file không hợp lệ" (text rgb(28, 34, 48) on rgb(255, 255, 255)); preview tables=0
+  header-only template: toast "File không có dữ liệu" (text rgb(28, 34, 48) on rgb(255, 255, 255)); preview tables=0
+  page errors: 0
+observer (user.alv viewing ALT): /inventory disabled=true, /suppliers disabled=true, /parts disabled=true; banner=true
+own factory ALV: /inventory bulk button disabled=false
+
+# production build (vite build + preview, code f06c675): pick a template file -> preview; .txt -> error (scratch probe, nothing imported)
+valid .xlsx: input change delivered=[["inv-ko.xlsx"]] toasts=[] preview tables=1 upload box still shown=false footer buttons=["취소","등록 (2)"]
+wrong type .txt: input change delivered=[["probe.txt"]] toasts=["파일 형식이 올바르지 않습니다"] preview tables=0 upload box still shown=true footer buttons=[]
+
+# before the fix (code fd618cb, same scratch probe): nothing happened
+valid .xlsx: input change delivered=[["valid.xlsx"]] toasts=[] preview tables=0 upload box still shown=true footer buttons=[]
+wrong type .txt: input change delivered=[["probe.txt"]] toasts=[] preview tables=0 upload box still shown=true footer buttons=[]
+
+# Users page and other texts moved to i18n (commit f06c675) — tools/probe-users.mjs, dev server
+
+light vi: headers=["Tên người dùng","Họ tên","Email","Vai trò","Nhà máy","Trạng thái","Chức vụ","Ngày tạo","Hành động"]
+  header buttons=["Kích hoạt tất cả người dùng","Thêm người dùng"] lee.mt buttons=["Sửa","Kích hoạt","Xóa"] resize aria="Điều chỉnh độ rộng cột" cut=[]
+  activate-all question=["Kích hoạt tất cả người dùng","Bạn có muốn kích hoạt tất cả người dùng không?","rgb(255, 255, 255)"]
+  delete question=["Bạn có muốn xóa người dùng này không?","Bạn có muốn xóa người dùng \"lee.mt\" không?"]
+  form labels=["Tên người dùng","Họ tên","Email","Mật khẩu","Xác nhận mật khẩu","Vai trò","Số điện thoại","Chức vụ","Phòng ban","Nhà máy"]
+  placeholders=["Tên người dùng","Họ và tên đầy đủ","email@example.com","Tối thiểu 6 ký tự","Tối thiểu 6 ký tự","Chọn vai trò","+84 123 456 789","VD: Trưởng nhóm, Quản lý","Chọn phòng ban","Chọn nhà máy"]
+  status toggle messages=["Đã kích hoạt người dùng","Đã vô hiệu hóa người dùng"] lee.mt status now="Không hoạt động"
+  page errors=0
+
+dark vi: headers=["Tên người dùng","Họ tên","Email","Vai trò","Nhà máy","Trạng thái","Chức vụ","Ngày tạo","Hành động"]
+  header buttons=["Kích hoạt tất cả người dùng","Thêm người dùng"] lee.mt buttons=["Sửa","Kích hoạt","Xóa"] resize aria="Điều chỉnh độ rộng cột" cut=[]
+  activate-all question=["Kích hoạt tất cả người dùng","Bạn có muốn kích hoạt tất cả người dùng không?","rgb(23, 27, 33)"]
+  delete question=["Bạn có muốn xóa người dùng này không?","Bạn có muốn xóa người dùng \"lee.mt\" không?"]
+  form labels=["Tên người dùng","Họ tên","Email","Mật khẩu","Xác nhận mật khẩu","Vai trò","Số điện thoại","Chức vụ","Phòng ban","Nhà máy"]
+  placeholders=["Tên người dùng","Họ và tên đầy đủ","email@example.com","Tối thiểu 6 ký tự","Tối thiểu 6 ký tự","Chọn vai trò","+84 123 456 789","VD: Trưởng nhóm, Quản lý","Chọn phòng ban","Chọn nhà máy"]
+  page errors=0
+
+dark ko: headers=["사용자명","성명","이메일","역할","소속 공장","상태","직책","생성일","작업"]
+  header buttons=["모든 사용자 활성화","사용자 추가"] lee.mt buttons=["편집","활성화","삭제"] resize aria="컬럼 크기 조절" cut=[]
+  activate-all question=["모든 사용자 활성화","모든 사용자를 활성화하시겠습니까?","rgb(23, 27, 33)"]
+  delete question=["이 사용자를 삭제하시겠습니까?","사용자 \"lee.mt\"를 삭제하시겠습니까?"]
+  form labels=["사용자명","성명","이메일","비밀번호","비밀번호 확인","역할","전화번호","직책","부서","소속 공장"]
+  placeholders=["사용자명","전체 이름","email@example.com","최소 6자 이상","최소 6자 이상","역할 선택","+84 123 456 789","예: 팀장, 매니저","부서 선택","공장 선택"]
+  page errors=0
+
+# part-price import preview header (was the raw key "partPrice.effectiveFrom" before f06c675)
+ko: preview headers ["유효","부품 코드","단가","통화","적용일"]
+vi: preview headers ["Hợp lệ","Mã phụ tùng","Đơn giá","Loại tiền","Ngày áp dụng"]

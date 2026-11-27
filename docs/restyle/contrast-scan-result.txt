@@ -1,24 +1,24 @@
-# axe-core color-contrast scan + behaviour checks — code commit 2129d6c, dev server, local throwaway Supabase
+# axe-core color-contrast scan + behaviour checks — code commit f06c675, dev server, local practice Supabase
 # tools/contrast-scan.mjs (SHOT_EMAIL=admin@example.com; observer: user.alv@example.com)
 PASS light /login: 10 text nodes pass, 0 fail, 0 could not be measured
 PASS light ko /: 58 text nodes pass, 0 fail, 14 could not be measured
 PASS light ko /inventory: 169 text nodes pass, 0 fail, 17 could not be measured
-PASS light ko /parts: 225 text nodes pass, 0 fail, 17 could not be measured
+PASS light ko /parts: 224 text nodes pass, 0 fail, 17 could not be measured
 PASS light ko /inbound: 179 text nodes pass, 0 fail, 39 could not be measured
 PASS light ko /outbound: 188 text nodes pass, 0 fail, 17 could not be measured
-PASS light ko /suppliers: 99 text nodes pass, 0 fail, 10 could not be measured
+PASS light ko /suppliers: 107 text nodes pass, 0 fail, 11 could not be measured
 PASS light ko /users: 85 text nodes pass, 0 fail, 11 could not be measured
 PASS light ko /analytics: 95 text nodes pass, 0 fail, 1 could not be measured
 PASS light vi /: 58 text nodes pass, 0 fail, 14 could not be measured
 PASS light vi /inventory: 169 text nodes pass, 0 fail, 17 could not be measured
-PASS light vi /parts: 225 text nodes pass, 0 fail, 17 could not be measured
+PASS light vi /parts: 224 text nodes pass, 0 fail, 17 could not be measured
 PASS light vi /inbound: 178 text nodes pass, 0 fail, 40 could not be measured
 PASS light vi /outbound: 188 text nodes pass, 0 fail, 17 could not be measured
-PASS light vi /suppliers: 99 text nodes pass, 0 fail, 10 could not be measured
+PASS light vi /suppliers: 107 text nodes pass, 0 fail, 11 could not be measured
 PASS light vi /users: 84 text nodes pass, 0 fail, 12 could not be measured
 PASS light vi /analytics: 95 text nodes pass, 0 fail, 1 could not be measured
-PASS light vi new part window: 247 text nodes pass, 0 fail, 20 could not be measured
-PASS light vi part detail window: 292 text nodes pass, 0 fail, 17 could not be measured
+PASS light vi new part window: 246 text nodes pass, 0 fail, 20 could not be measured
+PASS light vi part detail window: 291 text nodes pass, 0 fail, 17 could not be measured
 PASS light vi new inbound window: 200 text nodes pass, 0 fail, 44 could not be measured
 PASS light vi delete question (static Modal.confirm): 188 text nodes pass, 0 fail, 40 could not be measured
 PASS light vi account pop-up: 189 text nodes pass, 0 fail, 40 could not be measured
@@ -28,22 +28,22 @@ observer (light): back to own ALV -> banner shown=false, "new inbound" disabled=
 PASS dark /login: 10 text nodes pass, 0 fail, 0 could not be measured
 PASS dark ko /: 58 text nodes pass, 0 fail, 14 could not be measured
 PASS dark ko /inventory: 169 text nodes pass, 0 fail, 17 could not be measured
-PASS dark ko /parts: 225 text nodes pass, 0 fail, 17 could not be measured
+PASS dark ko /parts: 224 text nodes pass, 0 fail, 17 could not be measured
 PASS dark ko /inbound: 179 text nodes pass, 0 fail, 39 could not be measured
 PASS dark ko /outbound: 188 text nodes pass, 0 fail, 17 could not be measured
-PASS dark ko /suppliers: 99 text nodes pass, 0 fail, 10 could not be measured
+PASS dark ko /suppliers: 107 text nodes pass, 0 fail, 11 could not be measured
 PASS dark ko /users: 85 text nodes pass, 0 fail, 11 could not be measured
 PASS dark ko /analytics: 95 text nodes pass, 0 fail, 1 could not be measured
 PASS dark vi /: 58 text nodes pass, 0 fail, 14 could not be measured
 PASS dark vi /inventory: 169 text nodes pass, 0 fail, 17 could not be measured
-PASS dark vi /parts: 225 text nodes pass, 0 fail, 17 could not be measured
+PASS dark vi /parts: 224 text nodes pass, 0 fail, 17 could not be measured
 PASS dark vi /inbound: 178 text nodes pass, 0 fail, 40 could not be measured
 PASS dark vi /outbound: 188 text nodes pass, 0 fail, 17 could not be measured
-PASS dark vi /suppliers: 99 text nodes pass, 0 fail, 10 could not be measured
+PASS dark vi /suppliers: 107 text nodes pass, 0 fail, 11 could not be measured
 PASS dark vi /users: 84 text nodes pass, 0 fail, 12 could not be measured
 PASS dark vi /analytics: 95 text nodes pass, 0 fail, 1 could not be measured
-PASS dark vi new part window: 247 text nodes pass, 0 fail, 20 could not be measured
-PASS dark vi part detail window: 292 text nodes pass, 0 fail, 17 could not be measured
+PASS dark vi new part window: 246 text nodes pass, 0 fail, 20 could not be measured
+PASS dark vi part detail window: 291 text nodes pass, 0 fail, 17 could not be measured
 PASS dark vi new inbound window: 200 text nodes pass, 0 fail, 44 could not be measured
 PASS dark vi delete question (static Modal.confirm): 188 text nodes pass, 0 fail, 40 could not be measured
 PASS dark vi account pop-up: 189 text nodes pass, 0 fail, 40 could not be measured
@@ -62,7 +62,7 @@ menu: after toggle left=-256 visible=hidden
 menu: toggled back left=0 visible=visible
 menu items (system_admin): 대시보드 | 재고 | 부품 | 입고 | 출고 | 공급업체 | 사용자 관리 | 분석
 language: VI -> title "Bảng điều khiển", stored language=vi, menu "Bảng điều khiển | Kho hàng | Phụ tùng | Nhập kho | Xuất kho | Nhà cung cấp | Quản lý người dùng | Phân tích"
-factory: ALV chosen -> stored active=ALV, total stock card "1,088개" -> "1,184개"
+factory: ALV chosen -> stored active=ALV, total stock card "1,125개" -> "1,184개"
 logout: landed on /login, auth stored=false
 
-46 screen states, 6900 text nodes pass, 890 could not be measured, contrast violations: 0
+46 screen states, 6924 text nodes pass, 894 could not be measured, contrast violations: 0

@@ -1,8 +1,8 @@
-# build / type check / lint / i18n — base adb5323 vs code commit 2129d6c (Node v24.22.3, Windows)
+# build / type check / lint / i18n — base adb5323 vs code commit f06c675 (Node v24.22.3, Windows)
 
 ## npm run build
 base : built in 13.56s (exit 0)
-after: built in 14.42s (exit 0, at 2129d6c; also exit 0 at 3353040 and 6fc73eb). Same >500kB chunk warning as base.
+after: built in 11.31s (exit 0, at f06c675; also exit 0 at 2129d6c, 3353040, 6fc73eb). Same >500kB chunk warning as base.
 
 ## npx tsc --noEmit -p tsconfig.app.json  (not a build gate in this repo: errors existed before)
 base : 89 errors (exit 2)
@@ -16,8 +16,8 @@ base : exit 0   after: exit 0
 base : 0 problems (exit 0)   after: 0 problems (exit 0)
 
 ## npm run lint:i18n  (script added in this branch)
-✅ i18n locale keys match (426 keys in both ko/vi)
-base had 420 keys in both files (same check run by hand); added: layout.toggleSidebar, layout.account, theme.label/light/dark/system
+✅ i18n locale keys match (443 keys in both ko/vi)
+base had 420 keys in both files (same check run by hand); added: layout.toggleSidebar, layout.account, theme.label/light/dark/system (6fc73eb); users.* 16 + common.resizeColumn (f06c675). All 659 literal t('…') keys in src exist in both files (scratch check)
 
 ## npm run lint:contrast  (script added in this branch)
 All text and control pairs meet WCAG AA

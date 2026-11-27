@@ -1,4 +1,4 @@
-# tools/verify-theme.mjs — code commit 2129d6c, local throwaway Supabase
+# tools/verify-theme.mjs — code commit f06c675, local practice Supabase
 # dev = vite dev server (01, 03, 04, 05); prod = vite build + vite preview (01, 04, 05 — 03 cannot reach antd in the single production bundle)
 # 04 includes the saved-value version cases added for audit MT-RESTYLE-02
 
@@ -113,7 +113,3 @@ dark ko 1024px: 10 lines, qty hidden in 0
 dark vi 1440px: 10 lines, qty hidden in 0
 dark vi 1280px: 10 lines, qty hidden in 0
 dark vi 1024px: 10 lines, qty hidden in 0
-
-########## dev vs prod computed styles (scratch cmp-styles.mjs, /inventory signed in; .ant-card-head and .ant-btn-primary are not on that page)
-light: 20 elements x 10 properties compared, differences 0, missing 2
-dark: 20 elements x 10 properties compared, differences 0, missing 2
