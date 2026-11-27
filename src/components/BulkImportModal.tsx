@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Modal, Upload, Table, Button, Alert, Progress, Space, Tag, Tooltip, Select, message } from 'antd';
 import { FileExcelOutlined, DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import type { UploadFile } from 'antd/es/upload/interface';
@@ -15,7 +15,7 @@ import {
   bulkImportPartPrices,
   bulkImportSuppliers
 } from '@/services/bulkImport.service';
-import type { ImportType, ValidationResult, ParsedRow, TemplateLanguage, InventoryImportRow, PartPriceImportRow, SupplierImportRow } from '@/types/bulkImport.types';
+import type { ImportType, ValidationResult, ParsedRow, TemplateLanguage, InventoryImportRow, PartPriceImportRow, SupplierImportRow, BulkImportResult } from '@/types/bulkImport.types';
 
 interface BulkImportModalProps {
   open: boolean;
@@ -33,8 +33,10 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
   onSuccess
 }) => {
   const { t, i18n } = useTranslation();
-  const { isObserverMode } = useFactoryStore();
+  const { isObserverMode, activeFactory, viewingFactory } = useFactoryStore();
   const { user } = useAuthStore();
+  // the factory on screen right now (the one being viewed, else the user's own)
+  const factoryId = viewingFactory?.factory_id ?? activeFactory?.factory_id ?? null;
 
   const [step, setStep] = useState<Step>('upload');
   const [, setFile] = useState<UploadFile | null>(null);
@@ -44,18 +46,37 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
   const [importProgress, setImportProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [templateLang, setTemplateLang] = useState<TemplateLanguage>(i18n.language === 'vi' ? 'vi' : 'ko');
+  // the factory the shown preview was validated for; the import is refused if it is not the current one
+  const [validatedFactoryId, setValidatedFactoryId] = useState<string | null>(null);
+  // Each picked file starts a "run"; closing, reopening or switching factory starts a new one, so a
+  // parse/validation still running for an earlier file can no longer put its result on screen (audit
+  // MT-AUDIT2-02: a cancelled file's preview came back after a factory switch and changed the other factory).
+  const runRef = useRef(0);
+  const importingRef = useRef(false);
 
-  // Reset state when modal closes
-  const handleClose = useCallback(() => {
+  const resetState = useCallback(() => {
+    runRef.current += 1;
     setStep('upload');
     setFile(null);
     setParsedData([]);
     setValidationResults([]);
+    setValidatedFactoryId(null);
     setImporting(false);
     setImportProgress(0);
     setError(null);
+  }, []);
+
+  // A fresh window every time it opens or closes (a successful import closes it from the page without
+  // going through handleClose, and reopening used to show the old "complete" step without an upload box
+  // — audit MT-AUDIT2-07), and whenever the factory changes.
+  useEffect(() => {
+    resetState();
+  }, [open, factoryId, resetState]);
+
+  const handleClose = useCallback(() => {
+    resetState();
     onClose();
-  }, [onClose]);
+  }, [onClose, resetState]);
 
   // Handle file upload
   const handleFileChange = useCallback(async (info: { file: UploadFile }) => {
@@ -78,12 +99,17 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       return;
     }
 
+    if (!factoryId) return;
+    const run = ++runRef.current;
+    const runFactoryId = factoryId;
+
     setFile(uploadFile);
     setError(null);
 
     try {
       // Parse Excel
       const { rows } = await parseExcelFile(rawFile, importType);
+      if (run !== runRef.current) return; // closed, reopened or factory switched meanwhile
 
       if (rows.length === 0) {
         message.error(t('bulkImport.errors.emptyFile'));
@@ -92,76 +118,100 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
       setParsedData(rows);
 
-      // Validate rows
+      // Validate rows (all lookups for the factory of this run)
       let results: ValidationResult[];
       switch (importType) {
         case 'inventory':
-          results = await validateInventoryRows(rows as InventoryImportRow[]);
+          results = await validateInventoryRows(rows as InventoryImportRow[], runFactoryId);
           break;
         case 'partPrices':
-          results = await validatePartPriceRows(rows as PartPriceImportRow[]);
+          results = await validatePartPriceRows(rows as PartPriceImportRow[], runFactoryId);
           break;
         case 'suppliers':
-          results = await validateSupplierRows(rows as SupplierImportRow[]);
+          results = await validateSupplierRows(rows as SupplierImportRow[], runFactoryId);
           break;
         default:
           results = [];
       }
+      if (run !== runRef.current) return;
 
       setValidationResults(results);
+      setValidatedFactoryId(runFactoryId);
       setStep('preview');
     } catch (err) {
+      if (run !== runRef.current) return;
       console.error('Parse error:', err);
       message.error(t('bulkImport.errors.invalidFormat'));
     }
-  }, [importType, t]);
+  }, [importType, t, factoryId]);
 
   // Handle import
   const handleImport = useCallback(async () => {
-    if (!user) return;
+    if (!user || importingRef.current || isObserverMode) return;
 
     const validRows = validationResults.filter(r => r.valid).map(r => r.data!);
     if (validRows.length === 0) return;
 
+    // The rows were checked for one factory; never save them into another (store read directly, not the render value)
+    const { viewingFactory: viewing, activeFactory: active } = useFactoryStore.getState();
+    const currentFactoryId = viewing?.factory_id ?? active?.factory_id ?? null;
+    if (!validatedFactoryId || validatedFactoryId !== currentFactoryId) {
+      setError(t('bulkImport.errors.factoryChanged'));
+      return;
+    }
+
+    const run = runRef.current;
+    importingRef.current = true;
     setImporting(true);
     setStep('importing');
     setImportProgress(10);
 
     try {
-      let result;
+      let result: BulkImportResult | undefined;
       switch (importType) {
         case 'inventory':
-          result = await bulkImportInventory(validRows as InventoryImportRow[], user.user_id);
+          result = await bulkImportInventory(validRows as InventoryImportRow[], user.user_id, validatedFactoryId);
           break;
         case 'partPrices':
-          result = await bulkImportPartPrices(validRows as PartPriceImportRow[], user.user_id);
+          result = await bulkImportPartPrices(validRows as PartPriceImportRow[], user.user_id, validatedFactoryId);
           break;
         case 'suppliers':
-          result = await bulkImportSuppliers(validRows as SupplierImportRow[], user.user_id);
+          result = await bulkImportSuppliers(validRows as SupplierImportRow[], user.user_id, validatedFactoryId);
           break;
       }
+      const stillOpen = run === runRef.current;
 
-      setImportProgress(100);
+      if (stillOpen) setImportProgress(100);
 
       if (result?.success) {
-        setStep('complete');
+        if (stillOpen) setStep('complete');
         message.success(t('bulkImport.success.imported', { count: result.insertedCount }));
         if (result.updatedCount > 0) {
           message.info(t('bulkImport.success.updated', { count: result.updatedCount }));
         }
         onSuccess();
-      } else {
-        setError(result?.error || t('bulkImport.errors.importFailed'));
+      } else if (result?.errorKey === 'bulkImport.errors.resultUnknown') {
+        // saved (the import is one statement) but the counts could not be confirmed: no retry from this preview
+        message.warning(t('bulkImport.errors.resultUnknown'));
+        if (stillOpen) setStep('complete');
+        onSuccess();
+      } else if (stillOpen) {
+        // nothing was saved (one statement, all or nothing), so the same preview can be imported again
+        const msg = t(result?.errorKey ?? 'bulkImport.errors.importFailed');
+        setError(result?.errorDetail ? `${msg} (${result.errorDetail})` : msg);
         setStep('preview');
       }
     } catch (err) {
       console.error('Import error:', err);
-      setError(t('bulkImport.errors.importFailed'));
-      setStep('preview');
+      if (run === runRef.current) {
+        setError(t('bulkImport.errors.importFailed'));
+        setStep('preview');
+      }
     } finally {
-      setImporting(false);
+      importingRef.current = false;
+      if (run === runRef.current) setImporting(false);
     }
-  }, [validationResults, importType, user, t, onSuccess]);
+  }, [validationResults, validatedFactoryId, importType, user, isObserverMode, t, onSuccess]);
 
   // Template download
   const handleDownloadTemplate = useCallback(() => {
@@ -187,7 +237,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
         record.valid ? (
           <Tag color="success" icon={<CheckCircleOutlined />}>{t('bulkImport.validation.valid')}</Tag>
         ) : (
-          <Tooltip title={record.errors.map(e => t(e.message)).join(', ')}>
+          <Tooltip title={record.errors.map(e => t(e.message, e.params)).join(', ')}>
             <Tag color="error" icon={<CloseCircleOutlined />}>{t('bulkImport.validation.invalid')}</Tag>
           </Tooltip>
         )

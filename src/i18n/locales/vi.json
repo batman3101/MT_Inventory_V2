@@ -444,9 +444,9 @@
     },
     "errors": {
       "partNotFound": "Mã phụ tùng không tồn tại",
-      "invalidQuantity": "Số lượng phải là số nguyên >= 0",
+      "invalidQuantity": "Số lượng phải là số nguyên từ 0 đến 2.147.483.647 (chỉ chữ số, không dấu phân cách)",
       "locationRequired": "Vị trí là bắt buộc",
-      "invalidPrice": "Đơn giá phải lớn hơn 0",
+      "invalidPrice": "Đơn giá phải là số lớn hơn 0 (chỉ chữ số, không dấu phân cách, tối đa 2 chữ số thập phân)",
       "invalidCurrency": "Loại tiền phải là VND, USD hoặc KRW",
       "invalidDate": "Định dạng ngày không hợp lệ (YYYY-MM-DD)",
       "supplierNotFound": "Mã nhà cung cấp không tồn tại",
@@ -462,7 +462,11 @@
       "invalidFormat": "Định dạng file không hợp lệ",
       "fileTooLarge": "Kích thước file vượt quá 5MB",
       "importFailed": "Nhập thất bại",
-      "rollbackFailed": "Rollback thất bại. Một số dữ liệu có thể đã được lưu"
+      "rollbackFailed": "Rollback thất bại. Một số dữ liệu có thể đã được lưu",
+      "duplicatePrice": "Đã có đơn giá cho cùng phụ tùng, nhà cung cấp và ngày áp dụng",
+      "tooLong": "Tối đa {{max}} ký tự",
+      "factoryChanged": "Nhà máy đã thay đổi nên không thể dùng kết quả kiểm tra. Vui lòng chọn lại file",
+      "resultUnknown": "Dữ liệu đã được lưu nhưng không xác nhận được số dòng. Vui lòng kiểm tra danh sách"
     },
     "guide": {
       "sheetName": "Hướng dẫn sử dụng",
