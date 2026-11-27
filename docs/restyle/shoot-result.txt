@@ -1,0 +1,155 @@
+# tools/shoot.mjs output: every picture checked for address + page/window title before it is taken; [clip] = text wider than its box (table cells end in … by design: index.css nowrap+ellipsis)
+
+########## before (base commit adb5323)
+58 pictures, each checked for address and title: before-light-ko-login.png, before-light-ko-dashboard.png, before-light-ko-inventory.png, before-light-ko-parts.png, before-light-ko-inbound.png, before-light-ko-outbound.png, before-light-ko-suppliers.png, before-light-ko-users.png, before-light-ko-analytics.png, before-light-ko-modal-part.png, before-light-ko-modal-detail.png, before-light-ko-modal-inbound.png, before-light-ko-modal-confirm.png, before-light-ko-modal-outbound.png, before-light-ko-modal-bulk.png, before-light-vi-dashboard.png, before-light-vi-inventory.png, before-light-vi-parts.png, before-light-vi-inbound.png, before-light-vi-outbound.png, before-light-vi-suppliers.png, before-light-vi-users.png, before-light-vi-analytics.png, before-light-vi-modal-part.png, before-light-vi-modal-detail.png, before-light-vi-modal-inbound.png, before-light-vi-modal-confirm.png, before-light-vi-modal-outbound.png, before-light-vi-modal-bulk.png, before-dark-ko-login.png, before-dark-ko-dashboard.png, before-dark-ko-inventory.png, before-dark-ko-parts.png, before-dark-ko-inbound.png, before-dark-ko-outbound.png, before-dark-ko-suppliers.png, before-dark-ko-users.png, before-dark-ko-analytics.png, before-dark-ko-modal-part.png, before-dark-ko-modal-detail.png, before-dark-ko-modal-inbound.png, before-dark-ko-modal-confirm.png, before-dark-ko-modal-outbound.png, before-dark-ko-modal-bulk.png, before-dark-vi-dashboard.png, before-dark-vi-inventory.png, before-dark-vi-parts.png, before-dark-vi-inbound.png, before-dark-vi-outbound.png, before-dark-vi-suppliers.png, before-dark-vi-users.png, before-dark-vi-analytics.png, before-dark-vi-modal-part.png, before-dark-vi-modal-detail.png, before-dark-vi-modal-inbound.png, before-dark-vi-modal-confirm.png, before-dark-vi-modal-outbound.png, before-dark-vi-modal-bulk.png
+[clip] before-light-ko-inventory: table column "부품명" content cut: 372>290 "Ball screw support beari"
+[clip] before-light-ko-parts: table column "부품명" content cut: 129>90 "Spindle bearing"
+[clip] before-light-ko-parts: table column "베트남어명" content cut: 145>90 "Vòng bi trục chính"
+[clip] before-light-ko-parts: table column "작업" content cut: 336>300 "보기편집비활성화삭제"
+[clip] before-light-ko-parts: table column "상태" content cut: 151>120 "DISCONTINUED"
+[clip] before-light-ko-inbound: table column "참조번호" content cut: 168>140 "IN-ALT-20261127-015"
+[clip] before-light-ko-inbound: table column "유형" content cut: 114>80 "유상수리"
+[clip] before-light-ko-inbound: table column "공급업체" content cut: 232>215 "Công ty TNHH Cơ khí Minh"
+[clip] before-light-ko-inbound: table column "부품명" content cut: 372>215 "Ball screw support beari"
+[clip] before-light-ko-outbound: table column "참조번호" content cut: 181>140 "OUT-ALT-20261127-070"
+[clip] before-light-ko-outbound: table column "부품명" content cut: 384>230 "Ball screw support beari"
+[clip] before-light-ko-outbound: table column "요청자" content cut: 123>120 "Nguyễn Thành"
+[clip] before-light-ko-suppliers: table column "이메일" content cut: 224>193 "sales1@supplier1.example"
+[clip] before-light-ko-suppliers: table column "작업" content cut: 182>150 "편집삭제"
+[clip] before-light-ko-suppliers: table column "이름" content cut: 232>193 "Công ty TNHH Cơ khí Minh"
+[clip] before-light-ko-suppliers: table column "상태" content cut: 116>100 "INACTIVE"
+[clip] before-light-ko-users: table column "역할" content cut: 142>130 "시스템 관리자"
+[clip] before-light-ko-modal-detail: table column "참조번호" content cut: 165>150 "OUT-ALT-20261110-064"
+[console] light/ko http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[console] light/ko http://localhost:5188/inbound: Warning: [antd: Modal] Static function can not consume context like dynamic theme. Please use 'App' component instead.
+[clip] before-light-vi-inventory: TH.ant-table-cell ant-table-column-has-sort "Tồn kho tối thiểu" 125>100
+[clip] before-light-vi-inventory: table column "Tên phụ tùng" content cut: 372>290 "Ball screw support beari"
+[clip] before-light-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên phụ tùng" 100>90
+[clip] before-light-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên tiếng Việt" 104>90
+[clip] before-light-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tồn kho tối thiểu" 125>100
+[clip] before-light-vi-parts: table column "Tên phụ tùng" content cut: 129>90 "Spindle bearing"
+[clip] before-light-vi-parts: table column "Tên tiếng Việt" content cut: 145>90 "Vòng bi trục chính"
+[clip] before-light-vi-parts: table column "Đơn giá mới nhất" content cut: 161>150 "642,000 ₫(Giá nhập kho)"
+[clip] before-light-vi-parts: table column "Hành động" content cut: 344>300 "XemSửaVô hiệu hóaXóa"
+[clip] before-light-vi-parts: table column "Trạng thái" content cut: 151>120 "DISCONTINUED"
+[clip] before-light-vi-inbound: table column "Số tham chiếu" content cut: 168>140 "IN-ALT-20261127-015"
+[clip] before-light-vi-inbound: table column "Loại" content cut: 122>80 "Sửa có phí"
+[clip] before-light-vi-inbound: table column "Nhà cung cấp" content cut: 232>215 "Công ty TNHH Cơ khí Minh"
+[clip] before-light-vi-inbound: table column "Tên phụ tùng" content cut: 372>215 "Ball screw support beari"
+[clip] before-light-vi-outbound: table column "Số tham chiếu" content cut: 181>140 "OUT-ALT-20261127-070"
+[clip] before-light-vi-outbound: table column "Tên phụ tùng" content cut: 384>230 "Ball screw support beari"
+[clip] before-light-vi-outbound: table column "Người yêu cầu" content cut: 123>120 "Nguyễn Thành"
+[clip] before-light-vi-suppliers: table column "Email" content cut: 224>193 "sales1@supplier1.example"
+[clip] before-light-vi-suppliers: table column "Hành động" content cut: 173>150 "SửaXóa"
+[clip] before-light-vi-suppliers: table column "Tên" content cut: 232>193 "Công ty TNHH Cơ khí Minh"
+[clip] before-light-vi-suppliers: table column "Trạng thái" content cut: 116>100 "INACTIVE"
+[clip] before-light-vi-users: table column "Vai trò" content cut: 186>130 "Quản trị viên hệ thống"
+[clip] before-light-vi-users: table column "Nhà máy" content cut: 139>109 "Chưa chỉ định"
+[clip] before-light-vi-users: table column "Trạng thái" content cut: 123>109 "Hoạt động"
+[clip] before-light-vi-modal-detail: TH.ant-table-cell "Người yêu cầu" 109>100
+[clip] before-light-vi-modal-detail: table column "Số tham chiếu" content cut: 165>150 "OUT-ALT-20261110-064"
+[console] light/vi http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[console] light/vi http://localhost:5188/inbound: Warning: [antd: Modal] Static function can not consume context like dynamic theme. Please use 'App' component instead.
+[clip] before-dark-ko-inventory: table column "부품명" content cut: 372>290 "Ball screw support beari"
+[clip] before-dark-ko-parts: table column "부품명" content cut: 129>90 "Spindle bearing"
+[clip] before-dark-ko-parts: table column "베트남어명" content cut: 145>90 "Vòng bi trục chính"
+[clip] before-dark-ko-parts: table column "작업" content cut: 336>300 "보기편집비활성화삭제"
+[clip] before-dark-ko-parts: table column "상태" content cut: 151>120 "DISCONTINUED"
+[clip] before-dark-ko-inbound: table column "참조번호" content cut: 168>140 "IN-ALT-20261127-015"
+[clip] before-dark-ko-inbound: table column "유형" content cut: 114>80 "유상수리"
+[clip] before-dark-ko-inbound: table column "공급업체" content cut: 232>215 "Công ty TNHH Cơ khí Minh"
+[clip] before-dark-ko-inbound: table column "부품명" content cut: 372>215 "Ball screw support beari"
+[clip] before-dark-ko-outbound: table column "참조번호" content cut: 181>140 "OUT-ALT-20261127-070"
+[clip] before-dark-ko-outbound: table column "부품명" content cut: 384>230 "Ball screw support beari"
+[clip] before-dark-ko-outbound: table column "요청자" content cut: 123>120 "Nguyễn Thành"
+[clip] before-dark-ko-suppliers: table column "이메일" content cut: 224>193 "sales1@supplier1.example"
+[clip] before-dark-ko-suppliers: table column "작업" content cut: 182>150 "편집삭제"
+[clip] before-dark-ko-suppliers: table column "이름" content cut: 232>193 "Công ty TNHH Cơ khí Minh"
+[clip] before-dark-ko-suppliers: table column "상태" content cut: 116>100 "INACTIVE"
+[clip] before-dark-ko-users: table column "역할" content cut: 142>130 "시스템 관리자"
+[clip] before-dark-ko-modal-detail: table column "참조번호" content cut: 165>150 "OUT-ALT-20261110-064"
+[console] dark/ko http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[console] dark/ko http://localhost:5188/inbound: Warning: [antd: Modal] Static function can not consume context like dynamic theme. Please use 'App' component instead.
+[clip] before-dark-vi-inventory: TH.ant-table-cell ant-table-column-has-sort "Tồn kho tối thiểu" 125>100
+[clip] before-dark-vi-inventory: table column "Tên phụ tùng" content cut: 372>290 "Ball screw support beari"
+[clip] before-dark-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên phụ tùng" 100>90
+[clip] before-dark-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên tiếng Việt" 104>90
+[clip] before-dark-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tồn kho tối thiểu" 125>100
+[clip] before-dark-vi-parts: table column "Tên phụ tùng" content cut: 129>90 "Spindle bearing"
+[clip] before-dark-vi-parts: table column "Tên tiếng Việt" content cut: 145>90 "Vòng bi trục chính"
+[clip] before-dark-vi-parts: table column "Đơn giá mới nhất" content cut: 161>150 "642,000 ₫(Giá nhập kho)"
+[clip] before-dark-vi-parts: table column "Hành động" content cut: 344>300 "XemSửaVô hiệu hóaXóa"
+[clip] before-dark-vi-parts: table column "Trạng thái" content cut: 151>120 "DISCONTINUED"
+[clip] before-dark-vi-inbound: table column "Số tham chiếu" content cut: 168>140 "IN-ALT-20261127-015"
+[clip] before-dark-vi-inbound: table column "Loại" content cut: 122>80 "Sửa có phí"
+[clip] before-dark-vi-inbound: table column "Nhà cung cấp" content cut: 232>215 "Công ty TNHH Cơ khí Minh"
+[clip] before-dark-vi-inbound: table column "Tên phụ tùng" content cut: 372>215 "Ball screw support beari"
+[clip] before-dark-vi-outbound: table column "Số tham chiếu" content cut: 181>140 "OUT-ALT-20261127-070"
+[clip] before-dark-vi-outbound: table column "Tên phụ tùng" content cut: 384>230 "Ball screw support beari"
+[clip] before-dark-vi-outbound: table column "Người yêu cầu" content cut: 123>120 "Nguyễn Thành"
+[clip] before-dark-vi-suppliers: table column "Email" content cut: 224>193 "sales1@supplier1.example"
+[clip] before-dark-vi-suppliers: table column "Hành động" content cut: 173>150 "SửaXóa"
+[clip] before-dark-vi-suppliers: table column "Tên" content cut: 232>193 "Công ty TNHH Cơ khí Minh"
+[clip] before-dark-vi-suppliers: table column "Trạng thái" content cut: 116>100 "INACTIVE"
+[clip] before-dark-vi-users: table column "Vai trò" content cut: 186>130 "Quản trị viên hệ thống"
+[clip] before-dark-vi-users: table column "Nhà máy" content cut: 139>109 "Chưa chỉ định"
+[clip] before-dark-vi-users: table column "Trạng thái" content cut: 123>109 "Hoạt động"
+[clip] before-dark-vi-modal-detail: TH.ant-table-cell "Người yêu cầu" 109>100
+[clip] before-dark-vi-modal-detail: table column "Số tham chiếu" content cut: 165>150 "OUT-ALT-20261110-064"
+[console] dark/vi http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[console] dark/vi http://localhost:5188/inbound: Warning: [antd: Modal] Static function can not consume context like dynamic theme. Please use 'App' component instead.
+
+########## after (code commit 3353040, incl. OBSERVER_EMAIL=user.alv@example.com)
+68 pictures, each checked for address and title: after-light-ko-login.png, after-light-ko-dashboard.png, after-light-ko-inventory.png, after-light-ko-parts.png, after-light-ko-inbound.png, after-light-ko-outbound.png, after-light-ko-suppliers.png, after-light-ko-users.png, after-light-ko-analytics.png, after-light-ko-modal-part.png, after-light-ko-modal-detail.png, after-light-ko-modal-inbound.png, after-light-ko-modal-confirm.png, after-light-ko-modal-outbound.png, after-light-ko-modal-bulk.png, after-light-ko-account-popup.png, after-light-ko-menu-closed.png, after-light-vi-dashboard.png, after-light-vi-inventory.png, after-light-vi-parts.png, after-light-vi-inbound.png, after-light-vi-outbound.png, after-light-vi-suppliers.png, after-light-vi-users.png, after-light-vi-analytics.png, after-light-vi-modal-part.png, after-light-vi-modal-detail.png, after-light-vi-modal-inbound.png, after-light-vi-modal-confirm.png, after-light-vi-modal-outbound.png, after-light-vi-modal-bulk.png, after-light-vi-account-popup.png, after-light-vi-menu-closed.png, after-dark-ko-login.png, after-dark-ko-dashboard.png, after-dark-ko-inventory.png, after-dark-ko-parts.png, after-dark-ko-inbound.png, after-dark-ko-outbound.png, after-dark-ko-suppliers.png, after-dark-ko-users.png, after-dark-ko-analytics.png, after-dark-ko-modal-part.png, after-dark-ko-modal-detail.png, after-dark-ko-modal-inbound.png, after-dark-ko-modal-confirm.png, after-dark-ko-modal-outbound.png, after-dark-ko-modal-bulk.png, after-dark-ko-account-popup.png, after-dark-ko-menu-closed.png, after-dark-vi-dashboard.png, after-dark-vi-inventory.png, after-dark-vi-parts.png, after-dark-vi-inbound.png, after-dark-vi-outbound.png, after-dark-vi-suppliers.png, after-dark-vi-users.png, after-dark-vi-analytics.png, after-dark-vi-modal-part.png, after-dark-vi-modal-detail.png, after-dark-vi-modal-inbound.png, after-dark-vi-modal-confirm.png, after-dark-vi-modal-outbound.png, after-dark-vi-modal-bulk.png, after-dark-vi-account-popup.png, after-dark-vi-menu-closed.png, after-light-ko-observer.png, after-dark-ko-observer.png
+[clip] after-light-ko-inventory: table column "부품명" content cut: 373>270 "Ball screw support beari"
+[clip] after-light-ko-parts: table column "부품명" content cut: 120>80 "Spindle bearing"
+[clip] after-light-ko-parts: table column "베트남어명" content cut: 136>80 "Vòng bi trục chính"
+[clip] after-light-ko-parts: table column "상태" content cut: 139>120 "DISCONTINUED"
+[clip] after-light-ko-inbound: table column "공급업체" content cut: 172>160 "Đại Việt Spindle Service"
+[clip] after-light-ko-inbound: table column "부품명" content cut: 163>160 "Chip conveyor chain B"
+[clip] after-light-ko-outbound: table column "부품명" content cut: 386>170 "Ball screw support beari"
+[clip] after-light-ko-suppliers: table column "이메일" content cut: 223>193 "sales1@supplier1.example"
+[clip] after-light-ko-suppliers: table column "이름" content cut: 224>193 "Công ty TNHH Cơ khí Minh"
+[console] light/ko http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[clip] after-light-vi-inventory: table column "Tên phụ tùng" content cut: 373>270 "Ball screw support beari"
+[clip] after-light-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên phụ tùng" 89>80
+[clip] after-light-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên tiếng Việt" 92>80
+[clip] after-light-vi-parts: table column "Tên phụ tùng" content cut: 120>80 "Spindle bearing"
+[clip] after-light-vi-parts: table column "Tên tiếng Việt" content cut: 136>80 "Vòng bi trục chính"
+[clip] after-light-vi-parts: table column "Đơn giá mới nhất" content cut: 169>150 "642,000 ₫(Giá nhập kho)"
+[clip] after-light-vi-parts: table column "Hành động" content cut: 324>300 "XemSửaVô hiệu hóaXóa"
+[clip] after-light-vi-parts: table column "Trạng thái" content cut: 139>120 "DISCONTINUED"
+[clip] after-light-vi-inbound: table column "Nhà cung cấp" content cut: 172>160 "Đại Việt Spindle Service"
+[clip] after-light-vi-inbound: table column "Tên phụ tùng" content cut: 163>160 "Chip conveyor chain B"
+[clip] after-light-vi-outbound: table column "Tên phụ tùng" content cut: 386>170 "Ball screw support beari"
+[clip] after-light-vi-suppliers: table column "Email" content cut: 223>193 "sales1@supplier1.example"
+[clip] after-light-vi-suppliers: table column "Tên" content cut: 224>193 "Công ty TNHH Cơ khí Minh"
+[console] light/vi http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[clip] after-dark-ko-inventory: table column "부품명" content cut: 373>270 "Ball screw support beari"
+[clip] after-dark-ko-parts: table column "부품명" content cut: 120>80 "Spindle bearing"
+[clip] after-dark-ko-parts: table column "베트남어명" content cut: 136>80 "Vòng bi trục chính"
+[clip] after-dark-ko-parts: table column "상태" content cut: 139>120 "DISCONTINUED"
+[clip] after-dark-ko-inbound: table column "공급업체" content cut: 172>160 "Đại Việt Spindle Service"
+[clip] after-dark-ko-inbound: table column "부품명" content cut: 163>160 "Chip conveyor chain B"
+[clip] after-dark-ko-outbound: table column "부품명" content cut: 386>170 "Ball screw support beari"
+[clip] after-dark-ko-suppliers: table column "이메일" content cut: 223>193 "sales1@supplier1.example"
+[clip] after-dark-ko-suppliers: table column "이름" content cut: 224>193 "Công ty TNHH Cơ khí Minh"
+[console] dark/ko http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[clip] after-dark-vi-inventory: table column "Tên phụ tùng" content cut: 373>270 "Ball screw support beari"
+[clip] after-dark-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên phụ tùng" 89>80
+[clip] after-dark-vi-parts: TH.ant-table-cell ant-table-column-has-sort "Tên tiếng Việt" 92>80
+[clip] after-dark-vi-parts: table column "Tên phụ tùng" content cut: 120>80 "Spindle bearing"
+[clip] after-dark-vi-parts: table column "Tên tiếng Việt" content cut: 136>80 "Vòng bi trục chính"
+[clip] after-dark-vi-parts: table column "Đơn giá mới nhất" content cut: 169>150 "642,000 ₫(Giá nhập kho)"
+[clip] after-dark-vi-parts: table column "Hành động" content cut: 324>300 "XemSửaVô hiệu hóaXóa"
+[clip] after-dark-vi-parts: table column "Trạng thái" content cut: 139>120 "DISCONTINUED"
+[clip] after-dark-vi-inbound: table column "Nhà cung cấp" content cut: 172>160 "Đại Việt Spindle Service"
+[clip] after-dark-vi-inbound: table column "Tên phụ tùng" content cut: 163>160 "Chip conveyor chain B"
+[clip] after-dark-vi-outbound: table column "Tên phụ tùng" content cut: 386>170 "Ball screw support beari"
+[clip] after-dark-vi-suppliers: table column "Email" content cut: 223>193 "sales1@supplier1.example"
+[clip] after-dark-vi-suppliers: table column "Tên" content cut: 224>193 "Công ty TNHH Cơ khí Minh"
+[console] dark/vi http://localhost:5188/inbound: Warning: Instance created by `useForm` is not connected to any Form element. Forget to pass `form` prop?
+[clip] after-light-ko-observer: table column "공급업체" content cut: 172>160 "Đại Việt Spindle Service"
+[clip] after-light-ko-observer: table column "부품명" content cut: 163>160 "Chip conveyor chain B"
+[clip] after-dark-ko-observer: table column "공급업체" content cut: 172>160 "Đại Việt Spindle Service"
+[clip] after-dark-ko-observer: table column "부품명" content cut: 163>160 "Chip conveyor chain B"
