@@ -129,14 +129,16 @@ const Dashboard = () => {
   // 최근 입고 활동
   const recentInboundActivities = recentInbounds.map(item => ({
     id: `in-${item.inbound_id}`,
-    text: `${item.part_code} - ${item.part_name} (${item.quantity} ${item.part_unit})`,
+    name: `${item.part_code} - ${item.part_name}`,
+    qty: `(${item.quantity} ${item.part_unit})`,
     date: item.created_at
   }));
 
   // 최근 출고 활동
   const recentOutboundActivities = recentOutbounds.map(item => ({
     id: `out-${item.outbound_id}`,
-    text: `${item.part_code} - ${item.part_name} (${item.quantity} ${item.part_unit})`,
+    name: `${item.part_code} - ${item.part_name}`,
+    qty: `(${item.quantity} ${item.part_unit})`,
     date: item.created_at
   }));
 
@@ -160,7 +162,10 @@ const Dashboard = () => {
         {items.map((item) => (
           <div key={item.id} className="li">
             {icon}
-            <div className="what ell">{item.text}</div>
+            {/* the name wraps instead of being cut; the quantity never shrinks or hides (audit MT-RESTYLE-01) */}
+            <div className="what">
+              <span className="nm">{item.name}</span> <span className="qty">{item.qty}</span>
+            </div>
             <span className="when">{dayjs(item.date).format('YYYY-MM-DD HH:mm')}</span>
           </div>
         ))}

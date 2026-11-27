@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ThemeName } from '@/styles/tokens';
-import { THEME_STORAGE_KEY } from '@/styles/themeBoot';
+import { THEME_STORAGE_KEY, THEME_STORAGE_VERSION } from '@/styles/themeBoot';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -28,6 +28,8 @@ export const useThemeStore = create<ThemeState>()(
     }),
     {
       name: THEME_STORAGE_KEY,
+      // index.html's bootScript() applies the same version rule before the app loads
+      version: THEME_STORAGE_VERSION,
       partialize: (state) => ({ mode: state.mode }),
       // The saved value is not trusted (the type says nothing about what is in
       // localStorage): anything but the three choices becomes 'system'. A

@@ -84,6 +84,14 @@ if (want('04')) {
     ['nothing saved, PC dark', null, 'dark', 'dark'],
     ['saved "invalid", PC light', stored('invalid'), 'light', 'light'],
     ['broken JSON, PC dark', '{"state":', 'dark', 'dark'],
+    // MT audit MT-RESTYLE-02: zustand drops a saved value whose version is a number other than 0, and keeps it
+    // when the version is missing or not a number; the first paint must follow the same rule
+    ['saved light v99, PC dark', JSON.stringify({ state: { mode: 'light' }, version: 99 }), 'dark', 'dark'],
+    ['saved dark v99, PC light', JSON.stringify({ state: { mode: 'dark' }, version: 99 }), 'light', 'light'],
+    ['saved dark v-1, PC light', JSON.stringify({ state: { mode: 'dark' }, version: -1 }), 'light', 'light'],
+    ['saved light v"0" (text), PC dark', JSON.stringify({ state: { mode: 'light' }, version: '0' }), 'dark', 'light'],
+    ['saved dark no version, PC light', JSON.stringify({ state: { mode: 'dark' } }), 'light', 'dark'],
+    ['JSON null, PC dark', 'null', 'dark', 'dark'],
   ];
   const GROUND = { light: 'rgb(233, 237, 242)', dark: 'rgb(14, 17, 21)' };
   for (const [name, raw, os, expectTheme] of cases) {
@@ -113,7 +121,7 @@ if (want('04')) {
     const before = await read();
     const cdp = await ctx.newCDPSession(page);
     const png = (await cdp.send('Page.captureScreenshot', { format: 'png' })).data;
-    const file = `04-${KIND}-${name.replace(/[^a-z]+/gi, '-')}.png`;
+    const file = `04-${KIND}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`;
     writeFileSync(join(OUT, file), Buffer.from(png, 'base64'));
     release();
     const mounted = await page.waitForSelector('input[autocomplete="email"]', { timeout: 12000 }).then(() => true, () => false);
@@ -122,7 +130,7 @@ if (want('04')) {
     const afterBody = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const ok = heldCount > 0 && before.root === 0 && before.theme === expectTheme && before.html === GROUND[expectTheme]
       && mounted && after.theme === expectTheme && afterBody === GROUND[expectTheme] && errors.length === 0;
-    line(ok, `${name.padEnd(26)} BEFORE app script: data-theme=${before.theme} html bg=${before.html} color-scheme=${before.scheme} (app mounted: ${before.root > 0}) | AFTER: sign-in shown=${mounted} data-theme=${after.theme} body=${afterBody} pageerrors=${errors.length} [${file}]`);
+    line(ok, `${name.padEnd(34)} BEFORE app script: data-theme=${before.theme} html bg=${before.html} color-scheme=${before.scheme} (app mounted: ${before.root > 0}) | AFTER: sign-in shown=${mounted} data-theme=${after.theme} body=${afterBody} pageerrors=${errors.length} [${file}]`);
     await ctx.close();
   }
 }

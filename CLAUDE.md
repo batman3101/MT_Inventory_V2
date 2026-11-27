@@ -95,7 +95,8 @@ mro_inventory 와 같은 방식이다 (두 앱이 같은 디자인 값·화면 �
 - 화면 틀: 상단바(`components/layout/TopBar.tsx`: 메뉴 접기·앱 이름·공장 선택·언어·계정/로그아웃) + 왼쪽 메뉴(`Sidebar.tsx`: 메뉴 항목·화면 테마) + 작업면(`MainLayout.tsx`). 페이지만 스크롤된다.
 - 다크 모드: `<html data-theme="light|dark">`. 선택(라이트/다크/시스템)은 `theme.store.ts` 가 브라우저(`mt-theme-storage`)에 저장한다. 화면을 고치면 라이트·다크 둘 다 확인.
   - 저장된 값은 믿지 않는다: `theme.store.ts` 의 `merge` 가 `light|dark|system` 이 아닌 값을 `system` 으로 바꾼다 (TypeScript 타입은 localStorage 내용을 보장하지 않는다 — mro_inventory 에서 검증이 없을 때 깨진 값 하나로 로그인 화면까지 빈 화면이 됐다). 저장하는 설정을 늘릴 때도 같은 식으로 검증할 것.
-  - 테마를 정하는 규칙은 두 군데에 같은 내용으로 있다: `resolveTheme()` (앱) 과 `themeBoot.ts` 의 `bootScript()` (JS 도착 전 index.html). 한쪽을 바꾸면 다른 쪽도 바꾼다.
+  - 테마를 정하는 규칙은 두 군데에 같은 내용으로 있다: `resolveTheme()` + zustand persist (앱) 과 `themeBoot.ts` 의 `bootScript()` (JS 도착 전 index.html). 한쪽을 바꾸면 다른 쪽도 바꾼다.
+    - 저장값의 `version` 규칙도 같아야 한다: zustand 는 version 이 숫자이고 `THEME_STORAGE_VERSION`(0) 과 다르면 저장값을 버린다 → `bootScript()` 도 버린다 (감사 MT-RESTYLE-02: 다르면 첫 화면과 앱 기동 후 색이 뒤집혔다). 버전을 올리거나 `migrate` 를 넣으면 bootScript 도 같이 고칠 것.
 - 함정: antd `darkAlgorithm` 은 준 색을 그대로 쓰지 않고 더 어둡게 바꾼다 (태그·삭제 버튼 글자가 AA 아래로 떨어진다). `antdTheme.ts` 의 `exactColours` 가 원래 값으로 되돌리므로 지우지 말 것.
 - `message.success()`·`Modal.confirm()` 같은 정적 호출은 `ConfigProvider` 밖(antd 가 따로 만든 React 루트)에서 그려진다 → `AntConfigProvider.tsx` 의 `StaticHolder` 가 테마·언어를 넘겨준다 (없으면 다크에서 삭제 확인창·알림만 밝게 나온다).
   - `StaticHolder` 는 테마 store 와 i18n 을 직접 구독한다. `holderRender` 에 그때의 theme 객체를 넘기는 방식으로 되돌리지 말 것 — 이미 떠 있는 알림이 테마 전환을 따라가지 못하고 이전 색으로 남는다.

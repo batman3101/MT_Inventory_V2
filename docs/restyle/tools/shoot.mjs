@@ -130,6 +130,14 @@ async function clipReport(page, label, scope = '') {
         out.push(`${el.tagName}.${String(el.className).slice(0, 40)} "${(el.textContent ?? '').trim().slice(0, 40)}" ${el.scrollWidth}>${el.clientWidth}`);
       }
     }
+    // dashboard activity lines: the "(qty unit)" must be fully inside the visible line (audit MT-RESTYLE-01)
+    for (const what of root.querySelectorAll('.lines .li .what')) {
+      const qty = what.querySelector('.qty');
+      const box = what.getBoundingClientRect();
+      const cut = what.scrollWidth > what.clientWidth + 1;
+      const qtyOut = qty ? qty.getBoundingClientRect().right > box.right + 0.5 : cut;
+      if (cut || qtyOut) out.push(`activity line cut "${(what.textContent ?? '').trim().slice(0, 60)}" ${what.scrollWidth}>${what.clientWidth}`);
+    }
     // table cells whose content is wider than the column (cut, shown with "…"), one line per column
     const cols = new Map();
     for (const td of root.querySelectorAll('.ant-table-tbody > tr.ant-table-row > td')) {
