@@ -1,8 +1,8 @@
-# build / type check / lint / i18n — base adb5323 vs code commit 3353040 (Node v24.22.3, Windows)
+# build / type check / lint / i18n — base adb5323 vs code commit 2129d6c (Node v24.22.3, Windows)
 
 ## npm run build
 base : built in 13.56s (exit 0)
-after: built in 13.48s (exit 0, at 3353040; also exit 0 at 6fc73eb). Same >500kB chunk warning as base.
+after: built in 14.42s (exit 0, at 2129d6c; also exit 0 at 3353040 and 6fc73eb). Same >500kB chunk warning as base.
 
 ## npx tsc --noEmit -p tsconfig.app.json  (not a build gate in this repo: errors existed before)
 base : 89 errors (exit 2)

@@ -1,5 +1,6 @@
-# tools/verify-theme.mjs — code commit 3353040, local throwaway Supabase
+# tools/verify-theme.mjs — code commit 2129d6c, local throwaway Supabase
 # dev = vite dev server (01, 03, 04, 05); prod = vite build + vite preview (01, 04, 05 — 03 cannot reach antd in the single production bundle)
+# 04 includes the saved-value version cases added for audit MT-RESTYLE-02
 
 ########## dev
 
@@ -23,16 +24,22 @@ PASS empty string                         data-theme=dark email inputs=1 text ch
 PASS version mismatch (99) with "light"   data-theme=dark email inputs=1 text chars=86 body=rgb(14, 17, 21) pageerrors=0
 
 == RESTYLE-04: what is painted while the app's JavaScript has not arrived yet (dev)
-PASS saved light, PC dark       BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-light-PC-dark.png]
-PASS saved dark, PC light       BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-saved-dark-PC-light.png]
-PASS saved system, PC dark      BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-saved-system-PC-dark.png]
-PASS saved system, PC light     BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-system-PC-light.png]
-PASS nothing saved, PC dark     BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-nothing-saved-PC-dark.png]
-PASS saved "invalid", PC light  BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-invalid-PC-light.png]
-PASS broken JSON, PC dark       BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-broken-JSON-PC-dark.png]
+PASS saved light, PC dark               BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-light-PC-dark.png]
+PASS saved dark, PC light               BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-saved-dark-PC-light.png]
+PASS saved system, PC dark              BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-saved-system-PC-dark.png]
+PASS saved system, PC light             BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-system-PC-light.png]
+PASS nothing saved, PC dark             BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-nothing-saved-PC-dark.png]
+PASS saved "invalid", PC light          BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-invalid-PC-light.png]
+PASS broken JSON, PC dark               BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-broken-JSON-PC-dark.png]
+PASS saved light v99, PC dark           BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-saved-light-v99-PC-dark.png]
+PASS saved dark v99, PC light           BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-dark-v99-PC-light.png]
+PASS saved dark v-1, PC light           BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-dark-v-1-PC-light.png]
+PASS saved light v"0" (text), PC dark   BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-dev-saved-light-v-0-text-PC-dark.png]
+PASS saved dark no version, PC light    BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-saved-dark-no-version-PC-light.png]
+PASS JSON null, PC dark                 BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-dev-JSON-null-PC-dark.png]
 
 == RESTYLE-03: a toast that is already open, while the theme is switched (dev)
-   opened through the app's antd module: antd.js?v=08bdc66d
+   opened through the app's antd module: antd.js?v=b5628d0c
 PASS light (start)          page theme=light toast text=rgb(28, 34, 48) toast ground=rgb(255, 255, 255) (open toasts: 1)
 PASS -> dark                page theme=dark toast text=rgb(227, 231, 237) toast ground=rgb(23, 27, 33) (open toasts: 1)
 PASS -> light               page theme=light toast text=rgb(28, 34, 48) toast ground=rgb(255, 255, 255) (open toasts: 1)
@@ -71,13 +78,19 @@ PASS empty string                         data-theme=dark email inputs=1 text ch
 PASS version mismatch (99) with "light"   data-theme=dark email inputs=1 text chars=86 body=rgb(14, 17, 21) pageerrors=0
 
 == RESTYLE-04: what is painted while the app's JavaScript has not arrived yet (prod)
-PASS saved light, PC dark       BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-light-PC-dark.png]
-PASS saved dark, PC light       BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-saved-dark-PC-light.png]
-PASS saved system, PC dark      BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-saved-system-PC-dark.png]
-PASS saved system, PC light     BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-system-PC-light.png]
-PASS nothing saved, PC dark     BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-nothing-saved-PC-dark.png]
-PASS saved "invalid", PC light  BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-invalid-PC-light.png]
-PASS broken JSON, PC dark       BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-broken-JSON-PC-dark.png]
+PASS saved light, PC dark               BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-light-PC-dark.png]
+PASS saved dark, PC light               BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-saved-dark-PC-light.png]
+PASS saved system, PC dark              BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-saved-system-PC-dark.png]
+PASS saved system, PC light             BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-system-PC-light.png]
+PASS nothing saved, PC dark             BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-nothing-saved-PC-dark.png]
+PASS saved "invalid", PC light          BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-invalid-PC-light.png]
+PASS broken JSON, PC dark               BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-broken-JSON-PC-dark.png]
+PASS saved light v99, PC dark           BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-saved-light-v99-PC-dark.png]
+PASS saved dark v99, PC light           BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-dark-v99-PC-light.png]
+PASS saved dark v-1, PC light           BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-dark-v-1-PC-light.png]
+PASS saved light v"0" (text), PC dark   BEFORE app script: data-theme=light html bg=rgb(233, 237, 242) color-scheme=light (app mounted: false) | AFTER: sign-in shown=true data-theme=light body=rgb(233, 237, 242) pageerrors=0 [04-prod-saved-light-v-0-text-PC-dark.png]
+PASS saved dark no version, PC light    BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-saved-dark-no-version-PC-light.png]
+PASS JSON null, PC dark                 BEFORE app script: data-theme=dark html bg=rgb(14, 17, 21) color-scheme=dark (app mounted: false) | AFTER: sign-in shown=true data-theme=dark body=rgb(14, 17, 21) pageerrors=0 [04-prod-JSON-null-PC-dark.png]
 
 == 05: the delete question (Modal.confirm) in each theme (prod); answered with Escape, nothing deleted
 PASS light        page theme=light question text=rgb(28, 34, 48) ground=rgb(255, 255, 255)
@@ -87,6 +100,20 @@ PASS page errors during the run: 0
 
 failed checks: 0
 
-########## dev vs prod computed styles (scratch script cmp-styles.mjs, /inventory signed in; .ant-card-head and .ant-btn-primary are not on that page)
+########## dashboard activity lines on the production build (audit MT-RESTYLE-01, scratch probe01.mjs)
+light ko 1440px: 10 lines, qty hidden in 0
+light ko 1280px: 10 lines, qty hidden in 0
+light ko 1024px: 10 lines, qty hidden in 0
+light vi 1440px: 10 lines, qty hidden in 0
+light vi 1280px: 10 lines, qty hidden in 0
+light vi 1024px: 10 lines, qty hidden in 0
+dark ko 1440px: 10 lines, qty hidden in 0
+dark ko 1280px: 10 lines, qty hidden in 0
+dark ko 1024px: 10 lines, qty hidden in 0
+dark vi 1440px: 10 lines, qty hidden in 0
+dark vi 1280px: 10 lines, qty hidden in 0
+dark vi 1024px: 10 lines, qty hidden in 0
+
+########## dev vs prod computed styles (scratch cmp-styles.mjs, /inventory signed in; .ant-card-head and .ant-btn-primary are not on that page)
 light: 20 elements x 10 properties compared, differences 0, missing 2
 dark: 20 elements x 10 properties compared, differences 0, missing 2
