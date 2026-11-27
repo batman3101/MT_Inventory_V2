@@ -60,17 +60,20 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
   // Handle file upload
   const handleFileChange = useCallback(async (info: { file: UploadFile }) => {
     const uploadFile = info.file;
-
-    if (!uploadFile.originFileObj) return;
+    // With beforeUpload returning false, antd hands onChange the File itself (a copy of the picked file),
+    // not an UploadFile wrapper, so originFileObj is missing; it used to end the handler here and the
+    // window never reacted to a picked file (audit MT-EXISTING-01).
+    const rawFile = (uploadFile.originFileObj ?? (uploadFile as unknown as File)) as File | undefined;
+    if (!rawFile) return;
 
     // Validate file type
-    if (!validateFileType(uploadFile.originFileObj)) {
+    if (!validateFileType(rawFile)) {
       message.error(t('bulkImport.errors.invalidFormat'));
       return;
     }
 
     // Validate file size
-    if (!validateFileSize(uploadFile.originFileObj)) {
+    if (!validateFileSize(rawFile)) {
       message.error(t('bulkImport.errors.fileTooLarge'));
       return;
     }
@@ -80,7 +83,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
     try {
       // Parse Excel
-      const { rows } = await parseExcelFile(uploadFile.originFileObj, importType);
+      const { rows } = await parseExcelFile(rawFile, importType);
 
       if (rows.length === 0) {
         message.error(t('bulkImport.errors.emptyFile'));
