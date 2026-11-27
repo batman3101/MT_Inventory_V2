@@ -559,7 +559,7 @@ const Parts = () => {
           onClick={() => setPriceImportModalOpen(true)}
           disabled={isObserverMode}
         >
-          {t('bulkImport.template.partPrices') || '단가 가져오기'}
+          {t('bulkImport.template.partPrices')}
         </Button>
         <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
           {t('parts.addPart')}

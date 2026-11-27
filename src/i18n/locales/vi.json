@@ -245,7 +245,8 @@
     "accessDenied": "Truy cập bị từ chối",
     "adminOnly": "Chỉ quản trị viên mới có thể truy cập",
     "insufficientPermissions": "Bạn không có quyền truy cập trang này. Vui lòng liên hệ với quản trị viên.",
-    "mainContent": "Nội dung chính"
+    "mainContent": "Nội dung chính",
+    "resizeColumn": "Điều chỉnh độ rộng cột"
   },
   "errors": {
     "inventoryNotFound": "Không tìm thấy bản ghi tồn kho. Vui lòng thực hiện nhập kho trước cho phụ tùng này.",
@@ -316,6 +317,22 @@
     "factorySelect": "Chọn nhà máy",
     "showAllFactories": "Xem tất cả người dùng",
     "factoryRequired": "Vui lòng chọn nhà máy",
+    "fullName": "Họ tên",
+    "fullNamePlaceholder": "Họ và tên đầy đủ",
+    "position": "Chức vụ",
+    "positionPlaceholder": "VD: Trưởng nhóm, Quản lý",
+    "phone": "Số điện thoại",
+    "rolePlaceholder": "Chọn vai trò",
+    "activate": "Kích hoạt",
+    "deactivate": "Vô hiệu hóa",
+    "statusActivated": "Đã kích hoạt người dùng",
+    "statusDeactivated": "Đã vô hiệu hóa người dùng",
+    "statusChangeError": "Lỗi khi thay đổi trạng thái người dùng",
+    "deleteConfirmContent": "Bạn có muốn xóa người dùng \"{{username}}\" không?",
+    "activateAll": "Kích hoạt tất cả người dùng",
+    "activateAllConfirm": "Bạn có muốn kích hoạt tất cả người dùng không?",
+    "activateAllSuccess": "Đã kích hoạt tất cả người dùng",
+    "activateAllError": "Lỗi khi kích hoạt người dùng",
     "roles": {
       "system_admin": "Quản trị viên hệ thống",
       "admin": "Quản trị viên",

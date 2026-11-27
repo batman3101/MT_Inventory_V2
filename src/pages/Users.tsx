@@ -85,16 +85,16 @@ const Users = () => {
   const handleToggleStatus = async (userId: string, currentStatus: boolean) => {
     try {
       await updateUserStatus(userId, !currentStatus);
-      messageApi.success(!currentStatus ? '사용자가 활성화되었습니다' : '사용자가 비활성화되었습니다');
+      messageApi.success(!currentStatus ? t('users.statusActivated') : t('users.statusDeactivated'));
     } catch {
-      messageApi.error('사용자 상태 변경 중 오류가 발생했습니다');
+      messageApi.error(t('users.statusChangeError'));
     }
   };
 
   const handleDelete = (userId: string, username: string) => {
     Modal.confirm({
       title: t('users.deleteConfirm'),
-      content: `사용자 "${username}"를 삭제하시겠습니까?`,
+      content: t('users.deleteConfirmContent', { username }),
       okText: t('common.yes'),
       cancelText: t('common.no'),
       okType: 'danger',
@@ -111,16 +111,16 @@ const Users = () => {
 
   const handleActivateAll = () => {
     Modal.confirm({
-      title: '모든 사용자 활성화',
-      content: '모든 사용자를 활성화하시겠습니까?',
+      title: t('users.activateAll'),
+      content: t('users.activateAllConfirm'),
       okText: t('common.yes'),
       cancelText: t('common.no'),
       onOk: async () => {
         try {
           await activateAllUsers();
-          messageApi.success('모든 사용자가 활성화되었습니다');
+          messageApi.success(t('users.activateAllSuccess'));
         } catch {
-          messageApi.error('사용자 활성화 중 오류가 발생했습니다');
+          messageApi.error(t('users.activateAllError'));
         }
       },
     });
@@ -187,7 +187,7 @@ const Users = () => {
       sorter: (a, b) => (a.username || '').localeCompare(b.username || ''),
     },
     {
-      title: '성명',
+      title: t('users.fullName'),
       dataIndex: 'full_name',
       key: 'full_name',
       width: 150,
@@ -251,7 +251,7 @@ const Users = () => {
       ),
     },
     {
-      title: '직책',
+      title: t('users.position'),
       dataIndex: 'position',
       key: 'position',
       width: 120,
@@ -280,7 +280,7 @@ const Users = () => {
             size="small"
             onClick={() => handleToggleStatus(record.user_id, record.is_active)}
           >
-            {record.is_active ? '비활성화' : '활성화'}
+            {record.is_active ? t('users.deactivate') : t('users.activate')}
           </Button>
           <Button
             type="link"
@@ -335,7 +335,7 @@ const Users = () => {
       {contextHolder}
       <PageHeader title={t('users.title')}>
         <Button onClick={handleActivateAll}>
-          모든 사용자 활성화
+          {t('users.activateAll')}
         </Button>
         <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
           {t('users.addUser')}
@@ -404,15 +404,15 @@ const Users = () => {
             label={t('users.username')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <Input placeholder="사용자명" />
+            <Input placeholder={t('users.username')} />
           </Form.Item>
 
           <Form.Item
             name="full_name"
-            label="성명"
+            label={t('users.fullName')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <Input placeholder="전체 이름" />
+            <Input placeholder={t('users.fullNamePlaceholder')} />
           </Form.Item>
 
           <Form.Item
@@ -465,36 +465,36 @@ const Users = () => {
             label={t('users.role')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <Select placeholder="역할 선택">
-              <Option value="system_admin">{t('users.roles.system_admin') || 'System Admin'}</Option>
-              <Option value="admin">{t('users.roles.admin') || 'Admin'}</Option>
-              <Option value="manager">{t('users.roles.manager') || 'Manager'}</Option>
-              <Option value="user">{t('users.roles.user') || 'User'}</Option>
-              <Option value="viewer">{t('users.roles.viewer') || 'Viewer'}</Option>
+            <Select placeholder={t('users.rolePlaceholder')}>
+              <Option value="system_admin">{t('users.roles.system_admin')}</Option>
+              <Option value="admin">{t('users.roles.admin')}</Option>
+              <Option value="manager">{t('users.roles.manager')}</Option>
+              <Option value="user">{t('users.roles.user')}</Option>
+              <Option value="viewer">{t('users.roles.viewer')}</Option>
             </Select>
           </Form.Item>
 
           <Form.Item
             name="phone_number"
-            label="전화번호"
+            label={t('users.phone')}
           >
             <Input placeholder="+84 123 456 789" />
           </Form.Item>
 
           <Form.Item
             name="position"
-            label="직책"
+            label={t('users.position')}
           >
-            <Input placeholder="예: 팀장, 매니저" />
+            <Input placeholder={t('users.positionPlaceholder')} />
           </Form.Item>
 
           <Form.Item
             name="department_id"
-            label="부서"
+            label={t('users.department')}
           >
             <Select
               showSearch
-              placeholder="부서 선택"
+              placeholder={t('common.selectDepartment')}
               optionFilterProp="children"
               allowClear
             >

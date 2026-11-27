@@ -15,6 +15,7 @@ interface ResizableTitleProps {
 }
 
 const ResizableTitle = ({ onResize, width, children, ...restProps }: ResizableTitleProps) => {
+  const { t } = useTranslation();
   const thRef = useRef<HTMLTableCellElement>(null);
 
   const handlePointerDown = useCallback(
@@ -71,7 +72,7 @@ const ResizableTitle = ({ onResize, width, children, ...restProps }: ResizableTi
         className="react-resizable-handle"
         role="separator"
         aria-orientation="vertical"
-        aria-label="컬럼 크기 조절"
+        aria-label={t('common.resizeColumn')}
         style={{
           position: 'absolute',
           top: 0,

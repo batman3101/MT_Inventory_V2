@@ -264,7 +264,7 @@ const Inventory = () => {
                 onClick={() => setImportModalOpen(true)}
                 disabled={isObserverMode}
               >
-                {t('bulkImport.title') || 'Excel 가져오기'}
+                {t('bulkImport.title')}
               </Button>
               <Button
                 type="default"

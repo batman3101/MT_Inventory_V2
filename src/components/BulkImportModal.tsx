@@ -196,21 +196,21 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
     const baseColumns = {
       inventory: [
-        { title: t('parts.partCode') || '부품코드', dataIndex: ['data', 'part_code'], key: 'part_code' },
-        { title: t('inventory.quantity') || '수량', dataIndex: ['data', 'quantity'], key: 'quantity' },
-        { title: t('inventory.location') || '위치', dataIndex: ['data', 'location'], key: 'location' },
+        { title: t('parts.partCode'), dataIndex: ['data', 'part_code'], key: 'part_code' },
+        { title: t('inventory.quantity'), dataIndex: ['data', 'quantity'], key: 'quantity' },
+        { title: t('inventory.location'), dataIndex: ['data', 'location'], key: 'location' },
       ],
       partPrices: [
-        { title: t('parts.partCode') || '부품코드', dataIndex: ['data', 'part_code'], key: 'part_code' },
-        { title: t('partPrice.unitPrice') || '단가', dataIndex: ['data', 'unit_price'], key: 'unit_price' },
-        { title: t('partPrice.currency') || '통화', dataIndex: ['data', 'currency'], key: 'currency' },
-        { title: t('partPrice.effectiveFrom') || '적용일', dataIndex: ['data', 'effective_from'], key: 'effective_from' },
+        { title: t('parts.partCode'), dataIndex: ['data', 'part_code'], key: 'part_code' },
+        { title: t('partPrice.unitPrice'), dataIndex: ['data', 'unit_price'], key: 'unit_price' },
+        { title: t('partPrice.currency'), dataIndex: ['data', 'currency'], key: 'currency' },
+        { title: t('partPrice.effectiveDate'), dataIndex: ['data', 'effective_from'], key: 'effective_from' },
       ],
       suppliers: [
-        { title: t('suppliers.code') || '공급업체코드', dataIndex: ['data', 'supplier_code'], key: 'supplier_code' },
-        { title: t('suppliers.name') || '이름', dataIndex: ['data', 'supplier_name'], key: 'supplier_name' },
-        { title: t('suppliers.contact') || '담당자', dataIndex: ['data', 'contact_person'], key: 'contact_person' },
-        { title: t('suppliers.phone') || '전화번호', dataIndex: ['data', 'phone'], key: 'phone' },
+        { title: t('suppliers.code'), dataIndex: ['data', 'supplier_code'], key: 'supplier_code' },
+        { title: t('suppliers.name'), dataIndex: ['data', 'supplier_name'], key: 'supplier_name' },
+        { title: t('suppliers.contact'), dataIndex: ['data', 'contact_person'], key: 'contact_person' },
+        { title: t('suppliers.phone'), dataIndex: ['data', 'phone'], key: 'phone' },
       ],
     };
 
@@ -235,7 +235,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       footer={
         step === 'complete' ? (
           <Button type="primary" onClick={handleClose}>
-            {t('common.close') || '닫기'}
+            {t('common.close')}
           </Button>
         ) : step === 'preview' ? (
           <Space>
