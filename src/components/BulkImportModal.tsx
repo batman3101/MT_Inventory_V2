@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import { Modal, Upload, Table, Button, Alert, Progress, Space, Tag, Tooltip, Select, message, theme } from 'antd';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { Modal, Upload, Table, Button, Alert, Progress, Space, Tag, Tooltip, Select, message } from 'antd';
 import { FileExcelOutlined, DownloadOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import type { UploadFile } from 'antd/es/upload/interface';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ import {
   bulkImportPartPrices,
   bulkImportSuppliers
 } from '@/services/bulkImport.service';
-import type { ImportType, ValidationResult, ParsedRow, TemplateLanguage, InventoryImportRow, PartPriceImportRow, SupplierImportRow } from '@/types/bulkImport.types';
+import type { ImportType, ValidationResult, ParsedRow, TemplateLanguage, InventoryImportRow, PartPriceImportRow, SupplierImportRow, BulkImportResult } from '@/types/bulkImport.types';
 
 interface BulkImportModalProps {
   open: boolean;
@@ -33,9 +33,10 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
   onSuccess
 }) => {
   const { t, i18n } = useTranslation();
-  const { token } = theme.useToken();
-  const { isObserverMode } = useFactoryStore();
+  const { isObserverMode, activeFactory, viewingFactory } = useFactoryStore();
   const { user } = useAuthStore();
+  // the factory on screen right now (the one being viewed, else the user's own)
+  const factoryId = viewingFactory?.factory_id ?? activeFactory?.factory_id ?? null;
 
   const [step, setStep] = useState<Step>('upload');
   const [, setFile] = useState<UploadFile | null>(null);
@@ -45,43 +46,70 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
   const [importProgress, setImportProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [templateLang, setTemplateLang] = useState<TemplateLanguage>(i18n.language === 'vi' ? 'vi' : 'ko');
+  // the factory the shown preview was validated for; the import is refused if it is not the current one
+  const [validatedFactoryId, setValidatedFactoryId] = useState<string | null>(null);
+  // Each picked file starts a "run"; closing, reopening or switching factory starts a new one, so a
+  // parse/validation still running for an earlier file can no longer put its result on screen (audit
+  // MT-AUDIT2-02: a cancelled file's preview came back after a factory switch and changed the other factory).
+  const runRef = useRef(0);
+  const importingRef = useRef(false);
 
-  // Reset state when modal closes
-  const handleClose = useCallback(() => {
+  const resetState = useCallback(() => {
+    runRef.current += 1;
     setStep('upload');
     setFile(null);
     setParsedData([]);
     setValidationResults([]);
+    setValidatedFactoryId(null);
     setImporting(false);
     setImportProgress(0);
     setError(null);
+  }, []);
+
+  // A fresh window every time it opens or closes (a successful import closes it from the page without
+  // going through handleClose, and reopening used to show the old "complete" step without an upload box
+  // — audit MT-AUDIT2-07), and whenever the factory changes.
+  useEffect(() => {
+    resetState();
+  }, [open, factoryId, resetState]);
+
+  const handleClose = useCallback(() => {
+    resetState();
     onClose();
-  }, [onClose]);
+  }, [onClose, resetState]);
 
   // Handle file upload
   const handleFileChange = useCallback(async (info: { file: UploadFile }) => {
     const uploadFile = info.file;
-
-    if (!uploadFile.originFileObj) return;
+    // With beforeUpload returning false, antd hands onChange the File itself (a copy of the picked file),
+    // not an UploadFile wrapper, so originFileObj is missing; it used to end the handler here and the
+    // window never reacted to a picked file (audit MT-EXISTING-01).
+    const rawFile = (uploadFile.originFileObj ?? (uploadFile as unknown as File)) as File | undefined;
+    if (!rawFile) return;
 
     // Validate file type
-    if (!validateFileType(uploadFile.originFileObj)) {
+    if (!validateFileType(rawFile)) {
       message.error(t('bulkImport.errors.invalidFormat'));
       return;
     }
 
     // Validate file size
-    if (!validateFileSize(uploadFile.originFileObj)) {
+    if (!validateFileSize(rawFile)) {
       message.error(t('bulkImport.errors.fileTooLarge'));
       return;
     }
+
+    if (!factoryId) return;
+    const run = ++runRef.current;
+    const runFactoryId = factoryId;
 
     setFile(uploadFile);
     setError(null);
 
     try {
       // Parse Excel
-      const { rows } = await parseExcelFile(uploadFile.originFileObj, importType);
+      const { rows } = await parseExcelFile(rawFile, importType);
+      if (run !== runRef.current) return; // closed, reopened or factory switched meanwhile
 
       if (rows.length === 0) {
         message.error(t('bulkImport.errors.emptyFile'));
@@ -90,76 +118,102 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
       setParsedData(rows);
 
-      // Validate rows
+      // Validate rows (all lookups for the factory of this run)
       let results: ValidationResult[];
       switch (importType) {
         case 'inventory':
-          results = await validateInventoryRows(rows as InventoryImportRow[]);
+          results = await validateInventoryRows(rows as InventoryImportRow[], runFactoryId);
           break;
         case 'partPrices':
-          results = await validatePartPriceRows(rows as PartPriceImportRow[]);
+          results = await validatePartPriceRows(rows as PartPriceImportRow[], runFactoryId);
           break;
         case 'suppliers':
-          results = await validateSupplierRows(rows as SupplierImportRow[]);
+          results = await validateSupplierRows(rows as SupplierImportRow[], runFactoryId);
           break;
         default:
           results = [];
       }
+      if (run !== runRef.current) return;
 
       setValidationResults(results);
+      setValidatedFactoryId(runFactoryId);
       setStep('preview');
     } catch (err) {
+      if (run !== runRef.current) return;
       console.error('Parse error:', err);
       message.error(t('bulkImport.errors.invalidFormat'));
     }
-  }, [importType, t]);
+  }, [importType, t, factoryId]);
 
   // Handle import
   const handleImport = useCallback(async () => {
-    if (!user) return;
+    if (!user || importingRef.current || isObserverMode) return;
 
     const validRows = validationResults.filter(r => r.valid).map(r => r.data!);
     if (validRows.length === 0) return;
 
+    // The rows were checked for one factory; never save them into another (store read directly, not the render value)
+    const { viewingFactory: viewing, activeFactory: active } = useFactoryStore.getState();
+    const currentFactoryId = viewing?.factory_id ?? active?.factory_id ?? null;
+    if (!validatedFactoryId || validatedFactoryId !== currentFactoryId) {
+      setError(t('bulkImport.errors.factoryChanged'));
+      return;
+    }
+
+    const run = runRef.current;
+    importingRef.current = true;
     setImporting(true);
     setStep('importing');
     setImportProgress(10);
 
     try {
-      let result;
+      let result: BulkImportResult | undefined;
       switch (importType) {
         case 'inventory':
-          result = await bulkImportInventory(validRows as InventoryImportRow[], user.user_id);
+          result = await bulkImportInventory(validRows as InventoryImportRow[], user.user_id, validatedFactoryId);
           break;
         case 'partPrices':
-          result = await bulkImportPartPrices(validRows as PartPriceImportRow[], user.user_id);
+          result = await bulkImportPartPrices(validRows as PartPriceImportRow[], user.user_id, validatedFactoryId);
           break;
         case 'suppliers':
-          result = await bulkImportSuppliers(validRows as SupplierImportRow[], user.user_id);
+          result = await bulkImportSuppliers(validRows as SupplierImportRow[], user.user_id, validatedFactoryId);
           break;
       }
+      const stillOpen = run === runRef.current;
 
-      setImportProgress(100);
+      if (stillOpen) setImportProgress(100);
 
       if (result?.success) {
-        setStep('complete');
+        if (stillOpen) setStep('complete');
         message.success(t('bulkImport.success.imported', { count: result.insertedCount }));
         if (result.updatedCount > 0) {
           message.info(t('bulkImport.success.updated', { count: result.updatedCount }));
         }
         onSuccess();
-      } else {
-        setError(result?.error || t('bulkImport.errors.importFailed'));
+      } else if (result?.errorKey === 'bulkImport.errors.resultUnknown' || result?.errorKey === 'bulkImport.errors.resultUncertain') {
+        // Saved, or perhaps saved (no answer from the database): never offer the same preview again. The list
+        // is reloaded; picking the file again re-runs validation, which refuses rows that are already there.
+        message.warning({ content: t(result.errorKey), duration: 10 });
+        if (stillOpen) setStep('complete');
+        onSuccess();
+      } else if (stillOpen) {
+        // the database refused the statement (one statement, all or nothing): nothing was saved, so the
+        // same preview can be imported again
+        const msg = t(result?.errorKey ?? 'bulkImport.errors.importFailed');
+        setError(result?.errorDetail ? `${msg} (${result.errorDetail})` : msg);
         setStep('preview');
       }
     } catch (err) {
       console.error('Import error:', err);
-      setError(t('bulkImport.errors.importFailed'));
-      setStep('preview');
+      if (run === runRef.current) {
+        setError(t('bulkImport.errors.importFailed'));
+        setStep('preview');
+      }
     } finally {
-      setImporting(false);
+      importingRef.current = false;
+      if (run === runRef.current) setImporting(false);
     }
-  }, [validationResults, importType, user, t, onSuccess]);
+  }, [validationResults, validatedFactoryId, importType, user, isObserverMode, t, onSuccess]);
 
   // Template download
   const handleDownloadTemplate = useCallback(() => {
@@ -185,7 +239,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
         record.valid ? (
           <Tag color="success" icon={<CheckCircleOutlined />}>{t('bulkImport.validation.valid')}</Tag>
         ) : (
-          <Tooltip title={record.errors.map(e => t(e.message)).join(', ')}>
+          <Tooltip title={record.errors.map(e => t(e.message, e.params)).join(', ')}>
             <Tag color="error" icon={<CloseCircleOutlined />}>{t('bulkImport.validation.invalid')}</Tag>
           </Tooltip>
         )
@@ -194,21 +248,21 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
 
     const baseColumns = {
       inventory: [
-        { title: t('parts.partCode') || '부품코드', dataIndex: ['data', 'part_code'], key: 'part_code' },
-        { title: t('inventory.quantity') || '수량', dataIndex: ['data', 'quantity'], key: 'quantity' },
-        { title: t('inventory.location') || '위치', dataIndex: ['data', 'location'], key: 'location' },
+        { title: t('parts.partCode'), dataIndex: ['data', 'part_code'], key: 'part_code' },
+        { title: t('inventory.quantity'), dataIndex: ['data', 'quantity'], key: 'quantity' },
+        { title: t('inventory.location'), dataIndex: ['data', 'location'], key: 'location' },
       ],
       partPrices: [
-        { title: t('parts.partCode') || '부품코드', dataIndex: ['data', 'part_code'], key: 'part_code' },
-        { title: t('partPrice.unitPrice') || '단가', dataIndex: ['data', 'unit_price'], key: 'unit_price' },
-        { title: t('partPrice.currency') || '통화', dataIndex: ['data', 'currency'], key: 'currency' },
-        { title: t('partPrice.effectiveFrom') || '적용일', dataIndex: ['data', 'effective_from'], key: 'effective_from' },
+        { title: t('parts.partCode'), dataIndex: ['data', 'part_code'], key: 'part_code' },
+        { title: t('partPrice.unitPrice'), dataIndex: ['data', 'unit_price'], key: 'unit_price' },
+        { title: t('partPrice.currency'), dataIndex: ['data', 'currency'], key: 'currency' },
+        { title: t('partPrice.effectiveDate'), dataIndex: ['data', 'effective_from'], key: 'effective_from' },
       ],
       suppliers: [
-        { title: t('suppliers.code') || '공급업체코드', dataIndex: ['data', 'supplier_code'], key: 'supplier_code' },
-        { title: t('suppliers.name') || '이름', dataIndex: ['data', 'supplier_name'], key: 'supplier_name' },
-        { title: t('suppliers.contact') || '담당자', dataIndex: ['data', 'contact_person'], key: 'contact_person' },
-        { title: t('suppliers.phone') || '전화번호', dataIndex: ['data', 'phone'], key: 'phone' },
+        { title: t('suppliers.code'), dataIndex: ['data', 'supplier_code'], key: 'supplier_code' },
+        { title: t('suppliers.name'), dataIndex: ['data', 'supplier_name'], key: 'supplier_name' },
+        { title: t('suppliers.contact'), dataIndex: ['data', 'contact_person'], key: 'contact_person' },
+        { title: t('suppliers.phone'), dataIndex: ['data', 'phone'], key: 'phone' },
       ],
     };
 
@@ -233,7 +287,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       footer={
         step === 'complete' ? (
           <Button type="primary" onClick={handleClose}>
-            {t('common.close') || '닫기'}
+            {t('common.close')}
           </Button>
         ) : step === 'preview' ? (
           <Space>
@@ -254,7 +308,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
         <Alert
           type="warning"
           message={t('factory.observerMode')}
-          style={{ marginBottom: 16 }}
+          className="page-gap"
           showIcon
         />
       )}
@@ -262,12 +316,12 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       {step === 'upload' && (
         <div>
           {/* Template Download Section */}
-          <div style={{ marginBottom: 24, padding: 16, background: token.colorFillAlter, borderRadius: 8 }}>
+          <div className="tpl-box">
             <Space>
               <Select
                 value={templateLang}
                 onChange={setTemplateLang}
-                style={{ width: 120 }}
+                className="w-lang"
                 options={[
                   { value: 'ko', label: t('bulkImport.korean') },
                   { value: 'vi', label: t('bulkImport.vietnamese') },
@@ -292,7 +346,7 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
             disabled={isObserverMode}
           >
             <p className="ant-upload-drag-icon">
-              <FileExcelOutlined style={{ fontSize: 48, color: token.colorSuccess }} />
+              <FileExcelOutlined className="big-ic ok" />
             </p>
             <p className="ant-upload-text">{t('bulkImport.dragDropText')}</p>
             <p className="ant-upload-hint">{t('bulkImport.supportedFormats')}</p>
@@ -303,18 +357,18 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       {step === 'preview' && (
         <div>
           {error && (
-            <Alert type="error" message={error} style={{ marginBottom: 16 }} showIcon closable onClose={() => setError(null)} />
+            <Alert type="error" message={error} className="page-gap" showIcon closable onClose={() => setError(null)} />
           )}
 
           {/* Summary */}
-          <div style={{ marginBottom: 16, display: 'flex', gap: 24 }}>
+          <div className="import-summary">
             <span>{t('bulkImport.summary.total')}: <strong>{validationResults.length}</strong></span>
-            <span style={{ color: token.colorSuccess }}>{t('bulkImport.summary.valid')}: <strong>{validCount}</strong></span>
-            <span style={{ color: token.colorError }}>{t('bulkImport.summary.invalid')}: <strong>{invalidCount}</strong></span>
+            <span className="t-ok">{t('bulkImport.summary.valid')}: <strong>{validCount}</strong></span>
+            <span className="t-danger">{t('bulkImport.summary.invalid')}: <strong>{invalidCount}</strong></span>
             {importType === 'inventory' && updateCount > 0 && (
               <>
-                <span style={{ color: token.colorPrimary }}>{t('bulkImport.summary.toUpdate')}: <strong>{updateCount}</strong></span>
-                <span style={{ color: token.colorSuccess }}>{t('bulkImport.summary.toInsert')}: <strong>{insertCount}</strong></span>
+                <span>{t('bulkImport.summary.toUpdate')}: <strong>{updateCount}</strong></span>
+                <span>{t('bulkImport.summary.toInsert')}: <strong>{insertCount}</strong></span>
               </>
             )}
           </div>
@@ -332,16 +386,16 @@ const BulkImportModal: React.FC<BulkImportModalProps> = ({
       )}
 
       {step === 'importing' && (
-        <div style={{ textAlign: 'center', padding: 40 }}>
+        <div className="done-box">
           <Progress percent={importProgress} status="active" />
-          <p style={{ marginTop: 16 }}>{t('bulkImport.importing')}</p>
+          <p>{t('bulkImport.importing')}</p>
         </div>
       )}
 
       {step === 'complete' && (
-        <div style={{ textAlign: 'center', padding: 40 }}>
-          <CheckCircleOutlined style={{ fontSize: 64, color: token.colorSuccess }} />
-          <p style={{ marginTop: 16, fontSize: 18 }}>{t('bulkImport.complete')}</p>
+        <div className="done-box">
+          <CheckCircleOutlined className="big-ic" />
+          <p className="lead">{t('bulkImport.complete')}</p>
         </div>
       )}
     </Modal>

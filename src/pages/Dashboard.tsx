@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
-import { Card, Row, Col, Statistic, List, Typography, Spin, Alert, Select, DatePicker, Space, theme } from 'antd';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Card, Spin, Alert, Select, DatePicker, Space } from 'antd';
 import {
   InboxOutlined,
   WarningOutlined,
@@ -15,10 +15,11 @@ import dayjs, { Dayjs } from 'dayjs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { getLast7DaysInboundAmount, getInboundAmountByPeriod } from '../services/inbound.service';
 import { getLast7DaysOutboundAmount, getOutboundAmountByPeriod } from '../services/outbound.service';
+import PageHeader from '../components/PageHeader';
+import StatCard from '../components/StatCard';
+import { useChartTheme } from '../components/chartTheme';
 
 const { RangePicker } = DatePicker;
-
-const { Title } = Typography;
 
 /**
  * Dashboard 페이지
@@ -27,7 +28,7 @@ const { Title } = Typography;
  */
 const Dashboard = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
+  const chart = useChartTheme();
 
   // Zustand 스토어에서 데이터 가져오기
   const { stats: inventoryStats, fetchInventoryStats, isLoading: inventoryLoading, error: inventoryError } = useInventoryStore();
@@ -128,14 +129,16 @@ const Dashboard = () => {
   // 최근 입고 활동
   const recentInboundActivities = recentInbounds.map(item => ({
     id: `in-${item.inbound_id}`,
-    text: `${item.part_code} - ${item.part_name} (${item.quantity} ${item.part_unit})`,
+    name: `${item.part_code} - ${item.part_name}`,
+    qty: `(${item.quantity} ${item.part_unit})`,
     date: item.created_at
   }));
 
   // 최근 출고 활동
   const recentOutboundActivities = recentOutbounds.map(item => ({
     id: `out-${item.outbound_id}`,
-    text: `${item.part_code} - ${item.part_name} (${item.quantity} ${item.part_unit})`,
+    name: `${item.part_code} - ${item.part_name}`,
+    qty: `(${item.quantity} ${item.part_unit})`,
     date: item.created_at
   }));
 
@@ -150,194 +153,156 @@ const Dashboard = () => {
     );
   }
 
+  // the latest receipts and issues, one line each
+  const activityList = (items: typeof recentInboundActivities, icon: ReactNode) =>
+    items.length === 0 ? (
+      <span className="muted">{t('common.noData')}</span>
+    ) : (
+      <div className="lines">
+        {items.map((item) => (
+          <div key={item.id} className="li">
+            {icon}
+            {/* the name wraps instead of being cut; the quantity never shrinks or hides (audit MT-RESTYLE-01) */}
+            <div className="what">
+              <span className="nm">{item.name}</span> <span className="qty">{item.qty}</span>
+            </div>
+            <span className="when">{dayjs(item.date).format('YYYY-MM-DD HH:mm')}</span>
+          </div>
+        ))}
+      </div>
+    );
+
   return (
     <div>
-      <Title level={2} style={{ marginBottom: 24 }}>
-        {t('dashboard.title')}
-      </Title>
+      <PageHeader title={t('dashboard.title')} />
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('dashboard.totalInventory')}
-                value={inventoryStats?.totalQuantity || 0}
-                prefix={<InboxOutlined />}
-                valueStyle={{ color: token.colorPrimary }}
-                suffix={t('common.items')}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('dashboard.lowStockItems')}
-                value={inventoryStats?.lowStockCount || 0}
-                prefix={<WarningOutlined />}
-                valueStyle={{ color: token.colorWarning }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('dashboard.outOfStock')}
-                value={outOfStockCount}
-                prefix={<CloseCircleOutlined />}
-                valueStyle={{ color: token.colorError }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('dashboard.totalSuppliers')}
-                value={suppliers.length}
-                prefix={<TeamOutlined />}
-                valueStyle={{ color: token.colorSuccess }}
-              />
-            </Card>
-          </Col>
-        </Row>
+        {/* colour only where the number is a state: low stock (warn) and out of stock (danger) */}
+        <div className="stats">
+          <StatCard
+            label={t('dashboard.totalInventory')}
+            value={inventoryStats?.totalQuantity || 0}
+            icon={<InboxOutlined />}
+            suffix={t('common.items')}
+          />
+          <StatCard
+            label={t('dashboard.lowStockItems')}
+            value={inventoryStats?.lowStockCount || 0}
+            icon={<WarningOutlined />}
+            tone={(inventoryStats?.lowStockCount || 0) > 0 ? 'warn' : 'ok'}
+          />
+          <StatCard
+            label={t('dashboard.outOfStock')}
+            value={outOfStockCount}
+            icon={<CloseCircleOutlined />}
+            tone={outOfStockCount > 0 ? 'danger' : 'ok'}
+          />
+          <StatCard
+            label={t('dashboard.totalSuppliers')}
+            value={suppliers.length}
+            icon={<TeamOutlined />}
+          />
+        </div>
 
         {/* 최근 7일 입고/출고 금액 차트 */}
-        <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
-          <Col xs={24}>
-            <Card
-              title={
-                periodType === '7days'
-                  ? t('dashboard.chartTitle')
-                  : periodType === 'month'
-                  ? t('dashboard.chartTitleMonth')
-                  : t('dashboard.chartTitleCustom')
-              }
-              loading={chartLoading}
-              extra={
-                <Space>
-                  <Select
-                    value={periodType}
-                    onChange={(value) => {
-                      setPeriodType(value);
-                      if (value !== 'custom') {
-                        setCustomDateRange(null);
-                      }
-                    }}
-                    style={{ width: 150 }}
-                  >
-                    <Select.Option value="7days">{t('dashboard.last7Days')}</Select.Option>
-                    <Select.Option value="month">{t('dashboard.lastMonth')}</Select.Option>
-                    <Select.Option value="custom">{t('dashboard.customPeriod')}</Select.Option>
-                  </Select>
-                  {periodType === 'custom' && (
-                    <RangePicker
-                      value={customDateRange}
-                      onChange={(dates) => setCustomDateRange(dates as [Dayjs, Dayjs] | null)}
-                      format="YYYY-MM-DD"
-                      placeholder={[t('common.startDate'), t('common.endDate')]}
-                    />
-                  )}
-                </Space>
-              }
+        <Card
+          className="page-gap"
+          title={
+            periodType === '7days'
+              ? t('dashboard.chartTitle')
+              : periodType === 'month'
+              ? t('dashboard.chartTitleMonth')
+              : t('dashboard.chartTitleCustom')
+          }
+          loading={chartLoading}
+          extra={
+            <Space>
+              <Select
+                value={periodType}
+                onChange={(value) => {
+                  setPeriodType(value);
+                  if (value !== 'custom') {
+                    setCustomDateRange(null);
+                  }
+                }}
+                className="w-period"
+              >
+                <Select.Option value="7days">{t('dashboard.last7Days')}</Select.Option>
+                <Select.Option value="month">{t('dashboard.lastMonth')}</Select.Option>
+                <Select.Option value="custom">{t('dashboard.customPeriod')}</Select.Option>
+              </Select>
+              {periodType === 'custom' && (
+                <RangePicker
+                  value={customDateRange}
+                  onChange={(dates) => setCustomDateRange(dates as [Dayjs, Dayjs] | null)}
+                  format="YYYY-MM-DD"
+                  placeholder={[t('common.startDate'), t('common.endDate')]}
+                />
+              )}
+            </Space>
+          }
+        >
+          <ResponsiveContainer width="100%" height={360}>
+            <LineChart
+              data={chartData}
+              margin={{ top: 12, right: 24, left: 8, bottom: 4 }}
             >
-              <ResponsiveContainer width="100%" height={400}>
-                <LineChart
-                  data={chartData}
-                  margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke={token.colorFillSecondary} />
-                  <XAxis
-                    dataKey="date"
-                    style={{ fontSize: 14 }}
-                    tick={{ fill: token.colorTextSecondary }}
-                  />
-                  <YAxis
-                    tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
-                    style={{ fontSize: 14 }}
-                    tick={{ fill: token.colorTextSecondary }}
-                  />
-                  <Tooltip
-                    formatter={(value: number, name: string) => [
-                      `${value.toLocaleString()} VND`,
-                      name === 'inbound' ? t('dashboard.inboundAmount') : t('dashboard.outboundAmount')
-                    ]}
-                    contentStyle={{
-                      backgroundColor: token.colorBgContainer,
-                      border: `1px solid ${token.colorBorderSecondary}`,
-                      borderRadius: 4,
-                      padding: 10
-                    }}
-                  />
-                  <Legend
-                    wrapperStyle={{ paddingTop: 20 }}
-                    formatter={(value) => value === 'inbound' ? t('dashboard.inboundAmount') : t('dashboard.outboundAmount')}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="inbound"
-                    stroke={token.colorSuccess}
-                    strokeWidth={3}
-                    name="inbound"
-                    dot={{ fill: token.colorSuccess, r: 5 }}
-                    activeDot={{ r: 7 }}
-                    animationBegin={0}
-                    animationDuration={1500}
-                    animationEasing="ease-out"
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="outbound"
-                    stroke={token.colorError}
-                    strokeWidth={3}
-                    name="outbound"
-                    dot={{ fill: token.colorError, r: 5 }}
-                    activeDot={{ r: 7 }}
-                    animationBegin={300}
-                    animationDuration={1500}
-                    animationEasing="ease-out"
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </Card>
-          </Col>
-        </Row>
+              <CartesianGrid {...chart.grid} />
+              <XAxis dataKey="date" {...chart.axis} />
+              <YAxis
+                tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+                {...chart.axis}
+              />
+              <Tooltip
+                formatter={(value: number, name: string) => [
+                  `${value.toLocaleString()} VND`,
+                  name === 'inbound' ? t('dashboard.inboundAmount') : t('dashboard.outboundAmount')
+                ]}
+                {...chart.tooltip}
+              />
+              <Legend
+                formatter={(value) => (
+                  <span style={chart.legendText}>
+                    {value === 'inbound' ? t('dashboard.inboundAmount') : t('dashboard.outboundAmount')}
+                  </span>
+                )}
+              />
+              <Line
+                type="monotone"
+                dataKey="inbound"
+                stroke={chart.inbound}
+                strokeWidth={2}
+                name="inbound"
+                dot={{ fill: chart.inbound, r: 3 }}
+                activeDot={{ r: 5 }}
+                animationBegin={0}
+                animationDuration={1500}
+                animationEasing="ease-out"
+              />
+              <Line
+                type="monotone"
+                dataKey="outbound"
+                stroke={chart.outbound}
+                strokeWidth={2}
+                name="outbound"
+                dot={{ fill: chart.outbound, r: 3 }}
+                activeDot={{ r: 5 }}
+                animationBegin={300}
+                animationDuration={1500}
+                animationEasing="ease-out"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </Card>
 
-        <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
-          <Col xs={24} lg={12}>
-            <Card title={t('dashboard.recentInboundActivity')} style={{ height: '100%' }}>
-              <List
-                dataSource={recentInboundActivities}
-                renderItem={(item) => (
-                  <List.Item key={item.id}>
-                    <ArrowUpOutlined aria-label={t('dashboard.inbound')} style={{ color: token.colorSuccess, marginRight: 8 }} />
-                    {item.text}
-                    <span style={{ color: token.colorTextSecondary, marginLeft: 8, fontSize: 12 }}>
-                      ({dayjs(item.date).format('YYYY-MM-DD HH:mm')})
-                    </span>
-                  </List.Item>
-                )}
-                locale={{ emptyText: t('common.noData') }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} lg={12}>
-            <Card title={t('dashboard.recentOutboundActivity')} style={{ height: '100%' }}>
-              <List
-                dataSource={recentOutboundActivities}
-                renderItem={(item) => (
-                  <List.Item key={item.id}>
-                    <ArrowDownOutlined aria-label={t('dashboard.outbound')} style={{ color: token.colorError, marginRight: 8 }} />
-                    {item.text}
-                    <span style={{ color: token.colorTextSecondary, marginLeft: 8, fontSize: 12 }}>
-                      ({dayjs(item.date).format('YYYY-MM-DD HH:mm')})
-                    </span>
-                  </List.Item>
-                )}
-                locale={{ emptyText: t('common.noData') }}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <div className="grid-2">
+          <Card title={t('dashboard.recentInboundActivity')}>
+            {activityList(recentInboundActivities, <ArrowUpOutlined aria-label={t('dashboard.inbound')} />)}
+          </Card>
+          <Card title={t('dashboard.recentOutboundActivity')}>
+            {activityList(recentOutboundActivities, <ArrowDownOutlined aria-label={t('dashboard.outbound')} />)}
+          </Card>
+        </div>
       </Spin>
     </div>
   );

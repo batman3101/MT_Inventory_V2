@@ -1,6 +1,9 @@
+import { Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useFactoryStore, useAuthStore } from '../store';
 
+// Factory switch in the top bar. What a click does is unchanged: a system_admin switches the active factory;
+// anyone else views another factory read-only (observer mode), marked here with the warning colour.
 const FactorySelector = () => {
   const { t } = useTranslation();
   const { factories, activeFactory, viewingFactory, isObserverMode, setViewingFactory, setActiveFactory } = useFactoryStore();
@@ -24,38 +27,30 @@ const FactorySelector = () => {
 
   if (factories.length === 0) return null;
 
-  return (
-    <div className="flex flex-col gap-2" style={{ marginBottom: 12 }}>
-      <label className="text-xs text-gray-400 uppercase font-semibold">
-        {t('factory.selectFactory')}
-      </label>
-      <div className="flex gap-2">
-        {factories.map((factory) => {
-          const isSelected = effectiveFactory?.factory_id === factory.factory_id;
-          const isObserving = !isSystemAdmin && isSelected && isObserverMode;
+  const isObserving = !isSystemAdmin && isObserverMode;
 
-          return (
-            <button
-              key={factory.factory_id}
-              onClick={() => handleFactoryClick(factory.factory_id)}
-              className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isObserving
-                  ? 'bg-amber-500 text-white'
-                  : isSelected
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
-              title={factory.factory_name}
-            >
-              <span className="font-semibold">{factory.factory_code}</span>
-              {isObserving && (
-                <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse" />
+  return (
+    <>
+      <span className="lbl" id="factory-selector-label">{t('factory.selectFactory')}</span>
+      <Segmented
+        className={isObserving ? 'seg-observe' : undefined}
+        aria-labelledby="factory-selector-label"
+        value={effectiveFactory?.factory_id}
+        onChange={(factoryId) => handleFactoryClick(String(factoryId))}
+        options={factories.map((factory) => ({
+          value: factory.factory_id,
+          title: factory.factory_name,
+          label: (
+            <span className="seg-factory">
+              {factory.factory_code}
+              {isObserving && effectiveFactory?.factory_id === factory.factory_id && (
+                <span className="observe-dot" aria-label={t('factory.observerMode')} role="img" />
               )}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+            </span>
+          ),
+        }))}
+      />
+    </>
   );
 };
 

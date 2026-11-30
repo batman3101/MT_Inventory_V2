@@ -1,0 +1,23 @@
+# build / type check / lint / i18n — base adb5323 vs code commit 2622025 (Node v24.22.3, Windows)
+
+## npm run build
+base : built in 13.56s (exit 0)
+after: built in 9.26s (exit 0, at 2622025; also exit 0 at 0c73071, f06c675, 2129d6c, 3353040, 6fc73eb). Same >500kB chunk warning as base.
+
+## npx tsc --noEmit -p tsconfig.app.json  (not a build gate in this repo: errors existed before)
+base : 89 errors (exit 2)
+after: 84 errors (at 2622025 and 0c73071; 89 up to f06c675)
+diff of the two error lists with line/column numbers removed: 0 new first-line messages; 5 fewer (4 messages gone and one repeated message 2 -> 1, all in the rewritten bulkImport.service.ts / excelImport.ts). The multi-line TS2769 overload text of an existing Supabase `never` error now also mentions onConflict (insert -> upsert); same error, changed wording
+
+## npx tsc --noEmit -p tsconfig.node.json  (vite.config.ts now imports src/styles/themeBoot.ts)
+base : exit 0   after: exit 0
+
+## npm run lint
+base : 0 problems (exit 0)   after: 0 problems (exit 0)
+
+## npm run lint:i18n  (script added in this branch)
+✅ i18n locale keys match (448 keys in both ko/vi)
+base had 420 keys in both files (same check run by hand); added: layout.toggleSidebar, layout.account, theme.label/light/dark/system (6fc73eb); users.* 16 + common.resizeColumn (f06c675); bulkImport.errors duplicatePrice/tooLong/factoryChanged/resultUnknown (0c73071); resultUncertain (2622025). All 659 literal t('…') keys in src exist in both files (scratch check)
+
+## npm run lint:contrast  (script added in this branch)
+All text and control pairs meet WCAG AA

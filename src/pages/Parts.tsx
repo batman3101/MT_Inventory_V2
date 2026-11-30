@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useMemo } from 'react';
-import { Card, Input, Button, Space, Typography, Modal, Form, message, Select, InputNumber, Spin, Tag, Alert, Row, Col, Statistic, Descriptions, Table, Divider, Popover, DatePicker, theme } from 'antd';
+import { Card, Input, Button, Space, Modal, Form, message, Select, InputNumber, Spin, Tag, Alert, Descriptions, Table, Divider, Popover, DatePicker } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, DownloadOutlined, EyeOutlined, DollarOutlined, UploadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { usePartsStore, usePartPriceStore, useSuppliersStore } from '../store';
@@ -13,9 +13,19 @@ import { ResizableTable } from '../components/ResizableTable';
 import { getInventoryByPartId } from '../services/inventory.service';
 import { supabase } from '../lib/supabase';
 import BulkImportModal from '@/components/BulkImportModal';
+import PageHeader from '@/components/PageHeader';
+import StatCard from '@/components/StatCard';
 
-const { Title } = Typography;
 const { Option } = Select;
+
+// Status tags keep their meaning (ACTIVE good, NEW in progress, INACTIVE bad, DISCONTINUED warning),
+// in the theme's state colours instead of antd's preset green/blue/red/orange.
+const STATUS_COLOR: Record<string, string> = {
+  ACTIVE: 'success',
+  NEW: 'processing',
+  INACTIVE: 'error',
+  DISCONTINUED: 'warning',
+};
 
 /**
  * Parts (부품) 페이지
@@ -24,7 +34,6 @@ const { Option } = Select;
  */
 const Parts = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const [searchText, setSearchText] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Part | null>(null);
@@ -388,7 +397,7 @@ const Parts = () => {
       title: t('parts.minStock'),
       dataIndex: 'min_stock',
       key: 'min_stock',
-      width: 100,
+      width: 120,
       align: 'right',
       sorter: (a, b) => a.min_stock - b.min_stock,
     },
@@ -400,7 +409,7 @@ const Parts = () => {
       render: (_: unknown, record: Part) => {
         const price = latestPrices[record.part_id];
         if (!price) {
-          return <span style={{ color: token.colorTextSecondary }}>{t('partPrice.noPrice')}</span>;
+          return <span className="sub">{t('partPrice.noPrice')}</span>;
         }
         const isInboundFallback = price.source === 'inbound';
         return (
@@ -417,19 +426,19 @@ const Parts = () => {
               }
             }}
             content={
-              <Space direction="vertical" size="small" style={{ width: 200 }}>
+              <Space direction="vertical" size="small" className="w-pop">
                 <InputNumber
                   value={quickPriceValue}
                   onChange={(v) => setQuickPriceValue(v || 0)}
                   min={0}
-                  style={{ width: '100%' }}
+                  className="fill"
                   formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
                   parser={(value) => Number(value?.replace(/,/g, '') || 0)}
                 />
                 <Select
                   value={quickCurrency}
                   onChange={setQuickCurrency}
-                  style={{ width: '100%' }}
+                  className="fill"
                 >
                   <Option value="₫">₫ (VND)</Option>
                   <Option value="$">$ (USD)</Option>
@@ -446,9 +455,9 @@ const Parts = () => {
               </Space>
             }
           >
-            <span style={{ cursor: 'pointer', color: isInboundFallback ? token.colorWarning : token.colorPrimary }}>
+            <span className={isInboundFallback ? 'price-link fallback' : 'price-link'}>
               {price.unit_price.toLocaleString()} {price.currency}
-              {isInboundFallback && <span style={{ fontSize: 10, color: token.colorTextSecondary, marginLeft: 4 }}>({t('partPrice.inboundPrice')})</span>}
+              {isInboundFallback && <span className="src">({t('partPrice.inboundPrice')})</span>}
             </span>
           </Popover>
         );
@@ -463,14 +472,7 @@ const Parts = () => {
       filters: statusFilters,
       onFilter: (value, record) => record.status === value,
       filterSearch: true,
-      render: (status: string) => {
-        let color = 'default';
-        if (status === 'ACTIVE') color = 'green';
-        if (status === 'NEW') color = 'blue';
-        if (status === 'INACTIVE') color = 'red';
-        if (status === 'DISCONTINUED') color = 'orange';
-        return <Tag color={color}>{status}</Tag>;
-      },
+      render: (status: string) => <Tag color={STATUS_COLOR[status]}>{status}</Tag>,
     },
     {
       title: t('inventory.actions'),
@@ -551,81 +553,47 @@ const Parts = () => {
   return (
     <div>
       {contextHolder}
-      <Space style={{ marginBottom: 24, width: '100%', justifyContent: 'space-between' }}>
-        <Title level={2} style={{ margin: 0 }}>
-          {t('parts.title')}
-        </Title>
-        <Space>
-          <Button
-            icon={<UploadOutlined />}
-            onClick={() => setPriceImportModalOpen(true)}
-            disabled={isObserverMode}
-          >
-            {t('bulkImport.template.partPrices') || '단가 가져오기'}
-          </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
-            {t('parts.addPart')}
-          </Button>
-        </Space>
-      </Space>
+      <PageHeader title={t('parts.title')}>
+        <Button
+          icon={<UploadOutlined />}
+          onClick={() => setPriceImportModalOpen(true)}
+          disabled={isObserverMode}
+        >
+          {t('bulkImport.template.partPrices')}
+        </Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
+          {t('parts.addPart')}
+        </Button>
+      </PageHeader>
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('parts.totalParts')}
-                value={stats?.totalParts || 0}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('parts.activeParts')}
-                value={stats?.activeParts || 0}
-                valueStyle={{ color: token.colorSuccess }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('parts.categories')}
-                value={stats?.categories || 0}
-                valueStyle={{ color: token.colorPrimary }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('parts.inactiveParts')}
-                value={stats?.inactiveParts || 0}
-                valueStyle={{ color: token.colorWarning }}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <div className="stats">
+          <StatCard label={t('parts.totalParts')} value={stats?.totalParts || 0} />
+          <StatCard label={t('parts.activeParts')} value={stats?.activeParts || 0} />
+          <StatCard label={t('parts.categories')} value={stats?.categories || 0} />
+          <StatCard label={t('parts.inactiveParts')} value={stats?.inactiveParts || 0} />
+        </div>
 
         <Card>
-          <Space style={{ marginBottom: 16, width: '100%', justifyContent: 'space-between' }}>
+          <div className="toolbar">
             <Input
               placeholder={t('common.search')}
               prefix={<SearchOutlined />}
-              style={{ width: 300 }}
+              className="w-search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               allowClear
             />
-            <Button
-              type="default"
-              icon={<DownloadOutlined />}
-              onClick={handleExportExcel}
-            >
-              {t('common.exportExcel')}
-            </Button>
-          </Space>
+            <div className="right">
+              <Button
+                type="default"
+                icon={<DownloadOutlined />}
+                onClick={handleExportExcel}
+              >
+                {t('common.exportExcel')}
+              </Button>
+            </div>
+          </div>
 
           <ResizableTable
             columns={columns}
@@ -729,7 +697,7 @@ const Parts = () => {
             label={t('parts.minStock')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <InputNumber min={0} style={{ width: '100%' }} />
+            <InputNumber min={0} className="fill" />
           </Form.Item>
 
           {/* 새 부품 추가 시에만 현재 재고 입력 필드 표시 */}
@@ -740,7 +708,7 @@ const Parts = () => {
               initialValue={0}
               tooltip={t('parts.initialQuantityTooltip')}
             >
-              <InputNumber min={0} style={{ width: '100%' }} />
+              <InputNumber min={0} className="fill" />
             </Form.Item>
           )}
 
@@ -792,11 +760,7 @@ const Parts = () => {
                   {detailPart.part_code}
                 </Descriptions.Item>
                 <Descriptions.Item label={t('parts.status')}>
-                  <Tag color={
-                    detailPart.status === 'ACTIVE' ? 'green' :
-                    detailPart.status === 'NEW' ? 'blue' :
-                    detailPart.status === 'INACTIVE' ? 'red' : 'orange'
-                  }>
+                  <Tag color={STATUS_COLOR[detailPart.status] ?? 'warning'}>
                     {detailPart.status}
                   </Tag>
                 </Descriptions.Item>
@@ -835,11 +799,7 @@ const Parts = () => {
                 size="small"
               >
                 <Descriptions.Item label={t('inventory.currentQuantity')}>
-                  <span style={{
-                    color: detailInventory && detailInventory.current_quantity < detailPart.min_stock ? token.colorError : token.colorSuccess,
-                    fontWeight: 'bold',
-                    fontSize: '16px'
-                  }}>
+                  <span className={detailInventory && detailInventory.current_quantity < detailPart.min_stock ? 'qty-big t-danger' : 'qty-big t-ok'}>
                     {detailInventory?.current_quantity ?? 0}
                   </span>
                 </Descriptions.Item>
@@ -853,24 +813,22 @@ const Parts = () => {
 
               {/* 단가 관리 */}
               <Divider />
-              <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 12 }}>
-                <Title level={5} style={{ margin: 0 }}>{t('partPrice.title')}</Title>
+              <div className="h-row">
+                <h2>{t('partPrice.title')}</h2>
                 <Button type="primary" size="small" icon={<PlusOutlined />} onClick={showAddPriceModal}>
                   {t('partPrice.addPrice')}
                 </Button>
-              </Space>
+              </div>
 
               {/* 현재 단가 표시 */}
               {latestPrices[detailPart.part_id] && (
-                <Card size="small" style={{ marginBottom: 12, backgroundColor: token.colorSuccessBg }}>
-                  <Space>
-                    <DollarOutlined style={{ fontSize: 20, color: token.colorSuccess }} />
-                    <span style={{ fontSize: 18, fontWeight: 'bold' }}>
-                      {latestPrices[detailPart.part_id].unit_price.toLocaleString()} {latestPrices[detailPart.part_id].currency}
-                    </span>
-                    <Tag color="green">{t('partPrice.latestPrice')}</Tag>
-                  </Space>
-                </Card>
+                <div className="price-now">
+                  <DollarOutlined />
+                  <span className="v">
+                    {latestPrices[detailPart.part_id].unit_price.toLocaleString()} {latestPrices[detailPart.part_id].currency}
+                  </span>
+                  <Tag color="success">{t('partPrice.latestPrice')}</Tag>
+                </div>
               )}
 
               {/* 단가 이력 테이블 */}
@@ -930,7 +888,7 @@ const Parts = () => {
 
               {/* 최근 입고 내역 */}
               <Divider />
-              <Title level={5}>{t('parts.recentInbound')}</Title>
+              <h2 className="h-sub">{t('parts.recentInbound')}</h2>
               <Table
                 dataSource={detailInbounds}
                 rowKey="inbound_id"
@@ -947,7 +905,7 @@ const Parts = () => {
                     title: t('inbound.reference'),
                     dataIndex: 'reference_number',
                     key: 'reference_number',
-                    width: 150,
+                    width: 200,
                   },
                   {
                     title: t('inbound.supplier'),
@@ -986,7 +944,7 @@ const Parts = () => {
 
               {/* 최근 출고 내역 */}
               <Divider />
-              <Title level={5}>{t('parts.recentOutbound')}</Title>
+              <h2 className="h-sub">{t('parts.recentOutbound')}</h2>
               <Table
                 dataSource={detailOutbounds}
                 rowKey="outbound_id"
@@ -1003,7 +961,7 @@ const Parts = () => {
                     title: t('outbound.reference'),
                     dataIndex: 'reference_number',
                     key: 'reference_number',
-                    width: 150,
+                    width: 200,
                   },
                   {
                     title: t('outbound.quantity'),
@@ -1022,7 +980,7 @@ const Parts = () => {
                     title: t('outbound.requester'),
                     dataIndex: 'requester',
                     key: 'requester',
-                    width: 100,
+                    width: 120,
                   },
                   {
                     title: t('outbound.reason'),
@@ -1053,7 +1011,7 @@ const Parts = () => {
             label={t('partPrice.unitPrice')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <InputNumber min={0} style={{ width: '100%' }} formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(value) => Number(value?.replace(/,/g, '') || 0)} />
+            <InputNumber min={0} className="fill" formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')} parser={(value) => Number(value?.replace(/,/g, '') || 0)} />
           </Form.Item>
           <Form.Item
             name="currency"
@@ -1071,7 +1029,7 @@ const Parts = () => {
             label={t('partPrice.effectiveDate')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <DatePicker style={{ width: '100%' }} />
+            <DatePicker className="fill" />
           </Form.Item>
           <Form.Item name="supplier_id" label={t('partPrice.supplier')}>
             <Select allowClear placeholder={t('partPrice.supplier')}>

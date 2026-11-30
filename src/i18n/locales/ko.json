@@ -245,7 +245,8 @@
     "accessDenied": "접근 권한이 없습니다",
     "adminOnly": "관리자만 접근할 수 있습니다",
     "insufficientPermissions": "이 페이지에 접근할 권한이 없습니다. 관리자에게 문의하세요.",
-    "mainContent": "주요 콘텐츠"
+    "mainContent": "주요 콘텐츠",
+    "resizeColumn": "컬럼 크기 조절"
   },
   "errors": {
     "inventoryNotFound": "재고 레코드가 없습니다. 해당 부품의 입고 처리를 먼저 진행해주세요.",
@@ -316,6 +317,22 @@
     "factorySelect": "공장 선택",
     "showAllFactories": "전체 공장 사용자 보기",
     "factoryRequired": "공장을 선택해주세요",
+    "fullName": "성명",
+    "fullNamePlaceholder": "전체 이름",
+    "position": "직책",
+    "positionPlaceholder": "예: 팀장, 매니저",
+    "phone": "전화번호",
+    "rolePlaceholder": "역할 선택",
+    "activate": "활성화",
+    "deactivate": "비활성화",
+    "statusActivated": "사용자가 활성화되었습니다",
+    "statusDeactivated": "사용자가 비활성화되었습니다",
+    "statusChangeError": "사용자 상태 변경 중 오류가 발생했습니다",
+    "deleteConfirmContent": "사용자 \"{{username}}\"를 삭제하시겠습니까?",
+    "activateAll": "모든 사용자 활성화",
+    "activateAllConfirm": "모든 사용자를 활성화하시겠습니까?",
+    "activateAllSuccess": "모든 사용자가 활성화되었습니다",
+    "activateAllError": "사용자 활성화 중 오류가 발생했습니다",
     "roles": {
       "system_admin": "시스템 관리자",
       "admin": "관리자",
@@ -427,9 +444,9 @@
     },
     "errors": {
       "partNotFound": "존재하지 않는 부품코드입니다",
-      "invalidQuantity": "수량은 0 이상의 정수여야 합니다",
+      "invalidQuantity": "수량은 0 이상 2,147,483,647 이하의 정수여야 합니다 (숫자만, 쉼표 없이)",
       "locationRequired": "위치는 필수 항목입니다",
-      "invalidPrice": "단가는 0보다 커야 합니다",
+      "invalidPrice": "단가는 0보다 큰 숫자여야 합니다 (숫자만, 쉼표 없이, 소수 둘째 자리까지)",
       "invalidCurrency": "통화는 VND, USD, KRW 중 하나여야 합니다",
       "invalidDate": "날짜 형식이 올바르지 않습니다 (YYYY-MM-DD)",
       "supplierNotFound": "존재하지 않는 공급업체코드입니다",
@@ -445,7 +462,12 @@
       "invalidFormat": "파일 형식이 올바르지 않습니다",
       "fileTooLarge": "파일 크기가 5MB를 초과합니다",
       "importFailed": "등록에 실패했습니다",
-      "rollbackFailed": "롤백에 실패했습니다. 일부 데이터가 저장되었을 수 있습니다"
+      "rollbackFailed": "롤백에 실패했습니다. 일부 데이터가 저장되었을 수 있습니다",
+      "duplicatePrice": "같은 부품·공급업체·적용일의 단가가 이미 있습니다",
+      "tooLong": "최대 {{max}}자까지 입력할 수 있습니다",
+      "factoryChanged": "공장이 바뀌어 검증 결과를 쓸 수 없습니다. 파일을 다시 선택해 주세요",
+      "resultUnknown": "저장은 되었지만 결과 건수를 확인하지 못했습니다. 목록을 확인해 주세요",
+      "resultUncertain": "연결이 끊겨 저장되었는지 확인하지 못했습니다. 목록을 확인한 뒤, 필요하면 파일을 다시 선택해 주세요"
     },
     "guide": {
       "sheetName": "사용 방법",
@@ -466,5 +488,15 @@
       "partPrices": "단가 템플릿",
       "suppliers": "공급업체 템플릿"
     }
+  },
+  "layout": {
+    "toggleSidebar": "메뉴 열기/닫기",
+    "account": "내 계정: {{name}}"
+  },
+  "theme": {
+    "label": "화면 테마",
+    "light": "라이트",
+    "dark": "다크",
+    "system": "시스템"
   }
 }

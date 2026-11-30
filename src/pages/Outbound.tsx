@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { Card, Input, Button, Space, Typography, Row, Col, Statistic, Modal, Form, message, DatePicker, Select, Spin, Alert, InputNumber, theme } from 'antd';
+import { Card, Input, Button, Space, Modal, Form, message, DatePicker, Select, Spin, Alert, InputNumber } from 'antd';
 import { PlusOutlined, SearchOutlined, DownloadOutlined, ClearOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { Dayjs } from 'dayjs';
@@ -14,8 +14,9 @@ import { exportToExcel } from '../utils/excelExport';
 import { translateError } from '../utils/errorTranslation';
 import { ResizableTable } from '../components/ResizableTable';
 import { generateOutboundReferenceNumber } from '../services/outbound.service';
+import PageHeader from '../components/PageHeader';
+import StatCard from '../components/StatCard';
 
-const { Title } = Typography;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
@@ -26,7 +27,6 @@ const { RangePicker } = DatePicker;
  */
 const Outbound = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const [searchText, setSearchText] = useState('');
   const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null]>([null, null]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -176,7 +176,7 @@ const Outbound = () => {
       title: t('outbound.reference'),
       dataIndex: 'reference_number',
       key: 'reference_number',
-      width: 140,
+      width: 200,
       sorter: (a, b) => (a.reference_number || '').localeCompare(b.reference_number || ''),
     },
     {
@@ -327,96 +327,58 @@ const Outbound = () => {
   return (
     <div>
       {contextHolder}
-      <Space style={{ marginBottom: 24, width: '100%', justifyContent: 'space-between' }}>
-        <Title level={2} style={{ margin: 0 }}>
-          {t('outbound.title')}
-        </Title>
+      <PageHeader title={t('outbound.title')}>
         <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal} disabled={isObserverMode}>
           {t('outbound.newOutbound')}
         </Button>
-      </Space>
+      </PageHeader>
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('outbound.totalQuantity')}
-                value={stats?.totalQuantity || 0}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('outbound.totalCount')}
-                value={stats?.totalCount || 0}
-                valueStyle={{ color: token.colorPrimary }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('outbound.byDepartment')}
-                value={Object.keys(stats?.byDepartment || {}).length}
-                valueStyle={{ color: token.colorWarning }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card>
-              <Statistic
-                title={t('outbound.byReason')}
-                value={Object.keys(stats?.byReason || {}).length}
-                valueStyle={{ color: token.colorSuccess }}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <div className="stats">
+          <StatCard label={t('outbound.totalQuantity')} value={stats?.totalQuantity || 0} />
+          <StatCard label={t('outbound.totalCount')} value={stats?.totalCount || 0} />
+          <StatCard label={t('outbound.byDepartment')} value={Object.keys(stats?.byDepartment || {}).length} />
+          <StatCard label={t('outbound.byReason')} value={Object.keys(stats?.byReason || {}).length} />
+        </div>
 
         <Card>
-          <Space direction="vertical" style={{ marginBottom: 16, width: '100%' }} size="middle">
-            <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-              <Space>
-                <Input
-                  placeholder={t('common.search')}
-                  prefix={<SearchOutlined />}
-                  style={{ width: 300 }}
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  allowClear
-                />
-                <RangePicker
-                  value={dateRange}
-                  onChange={(dates) => setDateRange(dates as [Dayjs | null, Dayjs | null])}
-                  format="YYYY-MM-DD"
-                  placeholder={[t('common.startDate'), t('common.endDate')]}
-                  style={{ width: 260 }}
-                  allowClear
-                />
-                <Button
-                  icon={<ClearOutlined />}
-                  onClick={() => {
-                    setSearchText('');
-                    setDateRange([null, null]);
-                  }}
-                >
-                  {t('common.resetFilter')}
-                </Button>
-              </Space>
-              <Space>
-                <span>{t('common.total')}: {filteredList.length} {t('common.items')}</span>
-                <Button
-                  type="default"
-                  icon={<DownloadOutlined />}
-                  onClick={handleExportExcel}
-                >
-                  {t('common.exportExcel')}
-                </Button>
-              </Space>
-            </Space>
-          </Space>
+          <div className="toolbar">
+            <Input
+              placeholder={t('common.search')}
+              prefix={<SearchOutlined />}
+              className="w-search"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              allowClear
+            />
+            <RangePicker
+              value={dateRange}
+              onChange={(dates) => setDateRange(dates as [Dayjs | null, Dayjs | null])}
+              format="YYYY-MM-DD"
+              placeholder={[t('common.startDate'), t('common.endDate')]}
+              className="w-range"
+              allowClear
+            />
+            <Button
+              icon={<ClearOutlined />}
+              onClick={() => {
+                setSearchText('');
+                setDateRange([null, null]);
+              }}
+            >
+              {t('common.resetFilter')}
+            </Button>
+            <div className="right">
+              <span className="count">{t('common.total')}: {filteredList.length} {t('common.items')}</span>
+              <Button
+                type="default"
+                icon={<DownloadOutlined />}
+                onClick={handleExportExcel}
+              >
+                {t('common.exportExcel')}
+              </Button>
+            </div>
+          </div>
 
           <ResizableTable
             columns={columns}
@@ -449,7 +411,7 @@ const Outbound = () => {
           <Form.Item
             label={t('outbound.reference')}
           >
-            <Input value={referenceNumber} disabled style={{ color: token.colorText, fontWeight: 'bold' }} />
+            <Input value={referenceNumber} disabled className="ref-input" />
           </Form.Item>
 
           <Form.Item
@@ -509,7 +471,7 @@ const Outbound = () => {
             rules={[{ required: true, message: t('common.required') }]}
           >
             <DatePicker
-              style={{ width: '100%' }}
+              className="fill"
               format="YYYY-MM-DD"
               onChange={handleDateChange}
             />
@@ -520,7 +482,7 @@ const Outbound = () => {
             label={t('outbound.quantity')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <InputNumber min={1} style={{ width: '100%' }} />
+            <InputNumber min={1} className="fill" />
           </Form.Item>
 
           <Form.Item

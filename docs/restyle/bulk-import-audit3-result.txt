@@ -1,0 +1,85 @@
+# Audit 3 (docs/audits/restyle-adversarial-audit-3-2026-11-27.md) — local practice DB only
+# tool: docs/restyle/tools/probe-bulk-audit3.mjs (real modules + real UI; the lost answer is made by the tool: the request reaches the DB, then its answer is dropped)
+
+########## BEFORE (code 5adf223)
+=== mode before, http://localhost:5188
+
+[01] 2003-12-03 saved as a date cell: 1900 workbook (serial 37958) -> {"date":"2003-12-03","valid":true,"errors":[]}
+     1904 workbook (serial 36496, file says date1904=true) -> {"date":"1999-12-02","valid":true,"errors":[]}  same date=false
+
+[02] price MT027 / no supplier / 2003-12-03: rows before=0; first import reached the DB (status 201), answer dropped
+     screen after: {"open":true,"alert":"등록에 실패했습니다 (TypeError: Failed to fetch)","importButton":{"text":"등록 (1)","disabled":false},"toasts":[],"tags":["유효"]}; DB rows=1
+     same preview imported again=true
+     DB rows for this price now=2 (must be 1)
+     cleaned: 0 left (before the test: 0)
+
+[02-inv] MT027 inventory 7/AUD3-LOST: first import reached the DB (status 200), answer dropped -> screen {"open":true,"alert":"등록에 실패했습니다 (TypeError: Failed to fetch)","importButton":{"text":"등록 (1)","disabled":false},"toasts":[],"tags":["유효"]}; DB ALT row [{"current_quantity":7,"location":"AUD3-LOST"}]
+     restored (all columns of both factories' rows equal to before)=true
+
+########## AFTER (code 2622025)
+=== mode after, http://localhost:5188
+
+[01] 2003-12-03 saved as a date cell: 1900 workbook (serial 37958) -> {"date":"2003-12-03","valid":true,"errors":[]}
+     1904 workbook (serial 36496, file says date1904=true) -> {"date":"2003-12-03","valid":true,"errors":[]}  same date=true
+
+[02] price MT027 / no supplier / 2003-12-03: rows before=0; first import reached the DB (status 201), answer dropped
+     screen after: {"open":false,"alert":null,"importButton":null,"toasts":["연결이 끊겨 저장되었는지 확인하지 못했습니다. 목록을 확인한 뒤, 필요하면 파일을 다시 선택해 주세요"],"tags":[]}; DB rows=1
+     same preview imported again=false; file picked again -> {"open":true,"alert":null,"importButton":{"text":"등록 (0)","disabled":true},"toasts":["연결이 끊겨 저장되었는지 확인하지 못했습니다. 목록을 확인한 뒤, 필요하면 파일을 다시 선택해 주세요"],"tags":["오류"],"tooltip":"같은 부품·공급업체·적용일의 단가가 이미 있습니다"}
+     DB rows for this price now=1 (must be 1)
+     cleaned: 0 left (before the test: 0)
+
+[02-inv] MT027 inventory 7/AUD3-LOST: first import reached the DB (status 200), answer dropped -> screen {"open":false,"alert":null,"importButton":null,"toasts":["연결이 끊겨 저장되었는지 확인하지 못했습니다. 목록을 확인한 뒤, 필요하면 파일을 다시 선택해 주세요","연결이 끊겨 저장되었는지 확인하지 못했습니다. 목록을 확인한 뒤, 필요하면 파일을 다시 선택해 주세요"],"tags":[]}; DB ALT row [{"current_quantity":7,"location":"AUD3-LOST"}]
+     restored (all columns of both factories' rows equal to before)=true
+
+########## regression: probe-bulk-audit2.mjs after, on 2622025 — output identical (ids masked) to the accepted 0c73071 run:
+=== mode after, http://localhost:5188
+
+[01] numbers (inventory xlsx): MT004=NaN -> INVALID quantity:invalidQuantity | MT006=NaN -> INVALID quantity:invalidQuantity | MT008=NaN -> INVALID quantity:invalidQuantity | MT010=NaN -> INVALID quantity:invalidQuantity | MT012=1.5 -> INVALID quantity:invalidQuantity | MT014=2147483648 -> INVALID quantity:invalidQuantity | MT016=25 -> valid | MT018=40 -> valid | MT020=NaN -> INVALID quantity:invalidQuantity
+[01] numbers (inventory xls):  MT004=NaN -> INVALID quantity:invalidQuantity | MT006=NaN -> INVALID quantity:invalidQuantity | MT008=NaN -> INVALID quantity:invalidQuantity
+[01] numbers (prices):         MT020=NaN -> INVALID unit_price:invalidPrice | MT021=NaN -> INVALID unit_price:invalidPrice | MT022=NaN -> INVALID unit_price:invalidPrice | MT023=1234.567 -> INVALID unit_price:invalidPrice | MT024=99.5 -> valid | MT025=NaN -> INVALID unit_price:invalidPrice | MT026=1.5 -> valid
+
+[04] numeric cells (suppliers): "AUD2-NUMPHONE" phone="901234567" -> valid | "12345" phone="0900" -> valid
+
+[05] dates (prices): 1000:"2026-02-31" -> INVALID effective_from:invalidDate | 1001:"2024-02-29" -> valid | 1002:"2023-02-29" -> INVALID effective_from:invalidDate | 1003:"2001-03-15" -> valid | 1004:"20261127" -> INVALID effective_from:invalidDate
+
+[06] duplicate prices: MT032/2001-11-27/- -> valid | MT032/2001-11-27/- -> INVALID effective_from:duplicateInFile | MT031/2001-11-28/ALT-S01 -> valid | MT031/2001-11-28/ALT-S02 -> valid
+
+[03a] inventory: MT006 333333 + MT008 2147483648 (int overflow) -> result {"success":false,"insertedCount":0,"updatedCount":0,"errorKey":"bulkImport.errors.importFailed","errorDetail":"value \"2147483648\" is out of range for type integer"}
+      before: b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01
+      after:  b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01  (unchanged=true)
+      restored=true
+
+[03b] suppliers: 50 good + 1 code longer than varchar(20) -> result {"success":false,"insertedCount":0,"updatedCount":0,"errorKey":"bulkImport.errors.importFailed","errorDetail":"value too long for type character varying(20)"}; rows with the test prefix before=0 left in DB=0
+      cleaned: 0 left
+
+[08] failure message shown: "등록에 실패했습니다 (audit injected write failure)" (write failure injected=true)
+[03a-UI] DB after the failed import unchanged=true: b0a9…/ALV 49/B-01, c6b1…/ALT 6/B-01, c6b1…/ALV 6/C-02, b0a9…/ALT 65/A-01
+         restored=true
+
+[07] after a successful import (623a…/ALT 31/AUDIT2-OK) the reopened window has file inputs=1 body="한국어템플릿 다운로드파일을 여기에 끌어다 놓거나 클릭하여 선택하세요지원 형식: .xlsx, .xls (최대 5MB)"
+     restored=true
+
+[02] held lookup=1, cancelled, switched to ALV, reopened, released: stale preview rows=0, upload box=1, import clicked=false
+     MT004 before: 90fd…/ALV 14/A-01, 90fd…/ALT 14/C-02
+     MT004 after:  90fd…/ALV 14/A-01, 90fd…/ALT 14/C-02 (unchanged=true)
+     restored=true
+
+[06-DB] existing MT029/2001-12-01 rows before=0, first import {"success":true,"insertedCount":1,"updatedCount":0}; same part+date again: MT029/2001-12-01/- -> INVALID effective_from:duplicatePrice | MT029/2001-12-01/ALT-S01 -> valid
+        cleaned: 0 left
+
+[03c] new+update+failing row -> {"success":false,"insertedCount":0,"updatedCount":0,"errorKey":"bulkImport.errors.importFailed","errorDetail":"value \"2147483648\" is out of range for type integer"}; ALT rows after: MT031 55/A-02, MT032 18/B-01 (MT030 must be absent, MT031/MT032 unchanged)
+      new+update only -> {"success":true,"insertedCount":1,"updatedCount":1}; ALT rows after: MT030 5/AUDIT2-NEW, MT031 7/AUDIT2-UPD
+      restored (all columns of the 6 rows equal to before)=true
+
+[04-UI] supplier with numeric phone cell (import button double-clicked, write requests=1): toast "1건이 성공적으로 등록되었습니다", DB [{"supplier_code":"AUD2-OK-01","phone":"901234567","factory_id":"ALT"}]
+        cleaned: 0 left
+[05-UI] price with a real Excel date cell: preview "유효 MT028 8800.5 USD 2001-12-02", toast "1건이 성공적으로 등록되었습니다", DB [{"unit_price":8800.5,"currency":"USD","effective_from":"2001-12-02","supplier_id":null,"factory_id":"ALT"}]
+        cleaned: 0 left
+
+########## RLS check on the LOCAL practice DB only (temporary policies like database/db_setup.sql:177 + db_migration.sql:91, then removed)
+policies before: 3 rls=f
+--- as anon: UPDATE (what the old bulk import / inventory edit does)   -> 200, row returned (location RLS-PROBE-UPD)
+--- as anon: upsert of the same existing row (what the new bulk import does)
+{"code":"42501","details":null,"hint":null,"message":"new row violates row-level security policy for table \"inventory\""}
+policies after: 3 rls=f
+MT027 ALT row after = before (all columns) -> row restored exactly

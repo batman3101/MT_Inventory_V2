@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Table, Tooltip, theme } from 'antd';
+import { Table, Tooltip } from 'antd';
 import { FilterFilled } from '@ant-design/icons';
 import type { TableProps } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -15,6 +15,7 @@ interface ResizableTitleProps {
 }
 
 const ResizableTitle = ({ onResize, width, children, ...restProps }: ResizableTitleProps) => {
+  const { t } = useTranslation();
   const thRef = useRef<HTMLTableCellElement>(null);
 
   const handlePointerDown = useCallback(
@@ -71,7 +72,7 @@ const ResizableTitle = ({ onResize, width, children, ...restProps }: ResizableTi
         className="react-resizable-handle"
         role="separator"
         aria-orientation="vertical"
-        aria-label="컬럼 크기 조절"
+        aria-label={t('common.resizeColumn')}
         style={{
           position: 'absolute',
           top: 0,
@@ -101,7 +102,6 @@ export function ResizableTable<T extends Record<string, unknown>>({
   ...restProps
 }: ResizableTableProps<T>) {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   // 컬럼 key 기반으로 너비를 저장 — 부모 리렌더 시 사용자 조절 너비 유지
   const [colWidths, setColWidths] = useState<Record<string, number>>({});
 
@@ -126,7 +126,7 @@ export function ResizableTable<T extends Record<string, unknown>>({
     const filterIcon = hasFilter && !('filterIcon' in col)
       ? (filtered: boolean) => (
           <Tooltip title={t('common.filter')}>
-            <FilterFilled style={{ color: filtered ? token.colorPrimary : undefined }} />
+            <FilterFilled className={filtered ? 't-accent' : undefined} />
           </Tooltip>
         )
       : undefined;

@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { Card, Form, Input, Button, message, Checkbox } from 'antd';
+import { Form, Input, Button, message, Checkbox } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuthStore } from '../store';
 import { useNavigate } from 'react-router-dom';
+import AlmusLogo from '../../assets/images/ALMUS_SYMBOL.png';
 
 /**
  * Login 페이지
@@ -48,14 +49,13 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900">
+    <div className="auth">
       {contextHolder}
-      <Card className="w-full max-w-md shadow-lg">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            {t('auth.systemTitle')}
-          </h1>
-          <p className="text-gray-600">{t('auth.welcomeBack')}</p>
+      <div className="auth-card">
+        <div className="auth-head">
+          <img src={AlmusLogo} alt="" />
+          <h1>{t('auth.systemTitle')}</h1>
+          <p className="sub">{t('auth.welcomeBack')}</p>
         </div>
 
         <Form
@@ -63,7 +63,6 @@ const Login = () => {
           name="login"
           onFinish={handleSubmit}
           layout="vertical"
-          size="large"
         >
           <Form.Item
             name="email"
@@ -93,17 +92,13 @@ const Login = () => {
           </Form.Item>
 
           <Form.Item>
-            <div className="flex justify-between items-center">
+            <div className="auth-row">
               <Form.Item name="remember" valuePropName="checked" noStyle>
                 <Checkbox>{t('auth.rememberMe')}</Checkbox>
               </Form.Item>
-              <button
-                type="button"
-                className="text-blue-600 hover:text-blue-800 border-none bg-transparent cursor-pointer p-0 text-sm"
-                onClick={() => {}}
-              >
+              <Button type="link" htmlType="button" size="small" onClick={() => {}}>
                 {t('auth.forgotPassword')}
-              </button>
+              </Button>
             </div>
           </Form.Item>
 
@@ -111,7 +106,7 @@ const Login = () => {
             <Button
               type="primary"
               htmlType="submit"
-              className="w-full"
+              block
               loading={isSubmitting}
               size="large"
             >
@@ -120,10 +115,8 @@ const Login = () => {
           </Form.Item>
         </Form>
 
-        <div className="text-center text-sm text-gray-500 mt-4">
-          <p>@2025 ALMUS TECH CNC</p>
-        </div>
-      </Card>
+        <div className="auth-foot">@2025 ALMUS TECH CNC</div>
+      </div>
     </div>
   );
 };

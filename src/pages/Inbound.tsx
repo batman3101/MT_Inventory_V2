@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useMemo } from 'react';
-import { Card, Input, Button, Space, Typography, Row, Col, Statistic, Modal, Form, message, DatePicker, Select, Spin, Alert, InputNumber, Segmented, Tag, theme } from 'antd';
+import { Card, Input, Button, Space, Modal, Form, message, DatePicker, Select, Spin, Alert, InputNumber, Segmented, Tag } from 'antd';
 import { PlusOutlined, SearchOutlined, DownloadOutlined, ClearOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs, { Dayjs } from 'dayjs';
@@ -14,8 +14,9 @@ import { exportToExcel } from '../utils/excelExport';
 import { translateError } from '../utils/errorTranslation';
 import { ResizableTable } from '../components/ResizableTable';
 import { generateInboundReferenceNumber } from '../services/inbound.service';
+import PageHeader from '../components/PageHeader';
+import StatCard from '../components/StatCard';
 
-const { Title } = Typography;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 
@@ -26,7 +27,6 @@ const { RangePicker } = DatePicker;
  */
 const Inbound = () => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const [searchText, setSearchText] = useState('');
   const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null]>([null, null]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -167,7 +167,7 @@ const Inbound = () => {
       title: t('inbound.reference'),
       dataIndex: 'reference_number',
       key: 'reference_number',
-      width: 140,
+      width: 200,
       sorter: (a, b) => (a.reference_number || '').localeCompare(b.reference_number || ''),
     },
     {
@@ -207,7 +207,7 @@ const Inbound = () => {
       title: t('inbound.type'),
       dataIndex: 'inbound_type',
       key: 'inbound_type',
-      width: 80,
+      width: 130,
       align: 'center',
       filters: [
         { text: t('inbound.typePurchase'), value: 'purchase' },
@@ -218,11 +218,11 @@ const Inbound = () => {
       render: (type: string) => {
         switch (type) {
           case 'warranty':
-            return <Tag color="green">{t('inbound.typeWarranty')}</Tag>;
+            return <Tag color="success">{t('inbound.typeWarranty')}</Tag>;
           case 'paid_repair':
-            return <Tag color="orange">{t('inbound.typePaidRepair')}</Tag>;
+            return <Tag color="warning">{t('inbound.typePaidRepair')}</Tag>;
           default:
-            return <Tag color="blue">{t('inbound.typePurchase')}</Tag>;
+            return <Tag color="processing">{t('inbound.typePurchase')}</Tag>;
         }
       },
     },
@@ -244,7 +244,7 @@ const Inbound = () => {
       sorter: (a, b) => (a.unit_price || 0) - (b.unit_price || 0),
       render: (price: number, record: Inbound) => {
         if (record.inbound_type === 'warranty') {
-          return <span style={{ color: token.colorSuccess, fontSize: '12px' }}>{t('inbound.warrantyRepair')}</span>;
+          return <span className="t-ok small">{t('inbound.warrantyRepair')}</span>;
         }
         return price ? `${price.toLocaleString()} ${record.currency || '₫'}` : '-';
       },
@@ -258,7 +258,7 @@ const Inbound = () => {
       sorter: (a, b) => (a.total_price || 0) - (b.total_price || 0),
       render: (price: number, record: Inbound) => {
         if (record.inbound_type === 'warranty') {
-          return <span style={{ color: token.colorSuccess }}>-</span>;
+          return <span className="t-ok">-</span>;
         }
         return price ? `${price.toLocaleString()} ${record.currency || '₫'}` : '-';
       },
@@ -351,89 +351,57 @@ const Inbound = () => {
   return (
     <div>
       {contextHolder}
-      <Space style={{ marginBottom: 24, width: '100%', justifyContent: 'space-between' }}>
-        <Title level={2} style={{ margin: 0 }}>
-          {t('inbound.title')}
-        </Title>
+      <PageHeader title={t('inbound.title')}>
         <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal} disabled={isObserverMode}>
           {t('inbound.newInbound')}
         </Button>
-      </Space>
+      </PageHeader>
 
       <Spin spinning={isLoading}>
-        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-          <Col xs={24} sm={8}>
-            <Card>
-              <Statistic
-                title={t('inbound.totalQuantity')}
-                value={stats?.totalQuantity || 0}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Card>
-              <Statistic
-                title={t('inbound.totalCount')}
-                value={stats?.totalCount || 0}
-                valueStyle={{ color: token.colorPrimary }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Card>
-              <Statistic
-                title={t('inbound.totalValue')}
-                value={stats?.totalValue || 0}
-                precision={0}
-                valueStyle={{ color: token.colorSuccess }}
-                suffix="₫"
-              />
-            </Card>
-          </Col>
-        </Row>
+        <div className="stats">
+          <StatCard label={t('inbound.totalQuantity')} value={stats?.totalQuantity || 0} />
+          <StatCard label={t('inbound.totalCount')} value={stats?.totalCount || 0} />
+          <StatCard label={t('inbound.totalValue')} value={Math.round(stats?.totalValue || 0)} suffix="₫" />
+        </div>
 
         <Card>
-          <Space direction="vertical" style={{ marginBottom: 16, width: '100%' }} size="middle">
-            <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-              <Space>
-                <Input
-                  placeholder={t('common.search')}
-                  prefix={<SearchOutlined />}
-                  style={{ width: 300 }}
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  allowClear
-                />
-                <RangePicker
-                  value={dateRange}
-                  onChange={(dates) => setDateRange(dates as [Dayjs | null, Dayjs | null])}
-                  format="YYYY-MM-DD"
-                  placeholder={[t('common.startDate'), t('common.endDate')]}
-                  style={{ width: 260 }}
-                  allowClear
-                />
-                <Button
-                  icon={<ClearOutlined />}
-                  onClick={() => {
-                    setSearchText('');
-                    setDateRange([null, null]);
-                  }}
-                >
-                  {t('common.resetFilter')}
-                </Button>
-              </Space>
-              <Space>
-                <span>{t('common.total')}: {filteredList.length} {t('common.items')}</span>
-                <Button
-                  type="default"
-                  icon={<DownloadOutlined />}
-                  onClick={handleExportExcel}
-                >
-                  {t('common.exportExcel')}
-                </Button>
-              </Space>
-            </Space>
-          </Space>
+          <div className="toolbar">
+            <Input
+              placeholder={t('common.search')}
+              prefix={<SearchOutlined />}
+              className="w-search"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              allowClear
+            />
+            <RangePicker
+              value={dateRange}
+              onChange={(dates) => setDateRange(dates as [Dayjs | null, Dayjs | null])}
+              format="YYYY-MM-DD"
+              placeholder={[t('common.startDate'), t('common.endDate')]}
+              className="w-range"
+              allowClear
+            />
+            <Button
+              icon={<ClearOutlined />}
+              onClick={() => {
+                setSearchText('');
+                setDateRange([null, null]);
+              }}
+            >
+              {t('common.resetFilter')}
+            </Button>
+            <div className="right">
+              <span className="count">{t('common.total')}: {filteredList.length} {t('common.items')}</span>
+              <Button
+                type="default"
+                icon={<DownloadOutlined />}
+                onClick={handleExportExcel}
+              >
+                {t('common.exportExcel')}
+              </Button>
+            </div>
+          </div>
 
           <ResizableTable
             columns={columns}
@@ -471,7 +439,7 @@ const Inbound = () => {
           <Form.Item
             label={t('inbound.reference')}
           >
-            <Input value={referenceNumber} disabled style={{ color: token.colorText, fontWeight: 'bold' }} />
+            <Input value={referenceNumber} disabled className="ref-input" />
           </Form.Item>
 
           <Form.Item
@@ -539,7 +507,7 @@ const Inbound = () => {
             rules={[{ required: true, message: t('common.required') }]}
           >
             <DatePicker
-              style={{ width: '100%' }}
+              className="fill"
               format="YYYY-MM-DD"
               onChange={handleDateChange}
             />
@@ -550,7 +518,7 @@ const Inbound = () => {
             label={t('inbound.quantity')}
             rules={[{ required: true, message: t('common.required') }]}
           >
-            <InputNumber min={1} style={{ width: '100%' }} />
+            <InputNumber min={1} className="fill" />
           </Form.Item>
 
           <Form.Item
@@ -565,7 +533,7 @@ const Inbound = () => {
             <InputNumber
               min={0}
               precision={0}
-              style={{ width: '100%' }}
+              className="fill"
               addonAfter="₫"
               disabled={inboundType === 'warranty'}
             />
@@ -591,12 +559,6 @@ const Inbound = () => {
           </Form.Item>
         </Form>
       </Modal>
-      <style>{`
-        .row-warranty td { background-color: ${token.colorSuccessBg} !important; }
-        .row-warranty:hover td { background-color: ${token.colorSuccessBgHover} !important; }
-        .row-paid-repair td { background-color: ${token.colorWarningBg} !important; }
-        .row-paid-repair:hover td { background-color: ${token.colorWarningBgHover} !important; }
-      `}</style>
     </div>
   );
 };

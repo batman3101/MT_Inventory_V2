@@ -39,6 +39,7 @@ export type TemplateLanguage = 'ko' | 'vi';
 export interface FieldError {
   field: string;
   message: string;  // i18n key
+  params?: Record<string, string | number>;  // values for the key's {{placeholders}}
 }
 
 export interface ValidationResult {
@@ -52,8 +53,8 @@ export interface BulkImportResult {
   success: boolean;
   insertedCount: number;
   updatedCount: number;
-  error?: string;
-  partialInserts?: string[];  // IDs of records inserted before failure (for rollback info)
+  errorKey?: string;     // i18n key of the message to show (translated by the window)
+  errorDetail?: string;  // the database's own message, shown after it as detail
 }
 
 export interface ParseExcelResult {

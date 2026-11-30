@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { Card, Input, Button, Space, Typography, Modal, Form, message, Select, Spin, Alert, Tag } from 'antd';
+import { Card, Input, Button, Space, Modal, Form, message, Select, Spin, Alert, Tag } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { useSuppliersStore } from '../store';
@@ -9,9 +9,16 @@ import type { Supplier } from '../types/database.types';
 import { exportToExcel } from '../utils/excelExport';
 import { ResizableTable } from '../components/ResizableTable';
 import BulkImportModal from '@/components/BulkImportModal';
+import PageHeader from '@/components/PageHeader';
 
-const { Title } = Typography;
 const { Option } = Select;
+
+// Status tags keep their meaning (ACTIVE good, NEW in progress, INACTIVE bad), in the theme's state colours.
+const STATUS_COLOR: Record<string, string> = {
+  ACTIVE: 'success',
+  NEW: 'processing',
+  INACTIVE: 'error',
+};
 
 /**
  * Suppliers (공급업체) 페이지
@@ -182,11 +189,7 @@ const Suppliers = () => {
       ],
       onFilter: (value, record) => record.status === value,
       render: (status: string) => {
-        let color = 'default';
-        if (status === 'ACTIVE') color = 'green';
-        if (status === 'NEW') color = 'blue';
-        if (status === 'INACTIVE') color = 'red';
-        return <Tag color={color}>{status}</Tag>;
+        return <Tag color={STATUS_COLOR[status]}>{status}</Tag>;
       },
     },
     {
@@ -240,29 +243,27 @@ const Suppliers = () => {
   return (
     <div>
       {contextHolder}
-      <Title level={2} style={{ marginBottom: 24 }}>
-        {t('suppliers.title')}
-      </Title>
+      <PageHeader title={t('suppliers.title')} />
 
       <Spin spinning={isLoading}>
         <Card>
-          <Space style={{ marginBottom: 16, width: '100%', justifyContent: 'space-between' }}>
+          <div className="toolbar">
             <Input
               placeholder={t('common.search')}
               prefix={<SearchOutlined />}
-              style={{ width: 300 }}
+              className="w-search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               allowClear
             />
-            <Space>
-              <span>{t('common.total')}: {suppliers.length} {t('common.items')}</span>
+            <div className="right">
+              <span className="count">{t('common.total')}: {suppliers.length} {t('common.items')}</span>
               <Button
                 icon={<UploadOutlined />}
                 onClick={() => setImportModalOpen(true)}
                 disabled={isObserverMode}
               >
-                {t('bulkImport.title') || 'Excel 가져오기'}
+                {t('bulkImport.title')}
               </Button>
               <Button
                 type="default"
@@ -274,8 +275,8 @@ const Suppliers = () => {
               <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal} disabled={isObserverMode}>
                 {t('suppliers.addSupplier')}
               </Button>
-            </Space>
-          </Space>
+            </div>
+          </div>
 
           <ResizableTable
             columns={columns}
